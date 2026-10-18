@@ -1,6 +1,6 @@
 package com.cale.demo.security;
 
-import com.cale.demo.models.UsuarioModel;
+import com.cale.demo.domain.Usuario;
 import com.cale.demo.repositories.UsuarioRepository;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
@@ -46,13 +46,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String token = authHeader.substring(7);
             String email = jwtService.extraerEmail(token);
 
-            UsuarioModel usuarioModel = usuarioRepository.findByEmail(email)
+            Usuario usuario = usuarioRepository.findByEmail(email)
                     .orElseThrow(() ->
                             new UsernameNotFoundException("Usuario no encontrado"));
 
             List<GrantedAuthority> grantedAuthorities = List.of(
                     new SimpleGrantedAuthority(
-                            "ROLE_" + usuarioModel.getRol().name()));
+                            "ROLE_" + usuario.getRol().name()));
 
             if (email != null &&
                     SecurityContextHolder.getContext().getAuthentication() == null) {

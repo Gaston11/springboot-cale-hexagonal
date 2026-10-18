@@ -1,10 +1,7 @@
 package com.cale.demo.config;
 
-import com.cale.demo.models.CategoriaModel;
-import com.cale.demo.models.ComentarioModel;
-import com.cale.demo.models.PostModel;
-import com.cale.demo.models.Rol;
-import com.cale.demo.models.UsuarioModel;
+import com.cale.demo.domain.*;
+import com.cale.demo.domain.Post;
 import com.cale.demo.repositories.CategoriaRepository;
 import com.cale.demo.repositories.ComentarioRepository;
 import com.cale.demo.repositories.PostRepository;
@@ -20,6 +17,7 @@ import java.util.HashSet;
 @Profile("!prod")
 @Configuration
 public class DataInitializer {
+    /*
 
     @Bean
     CommandLineRunner initData(
@@ -32,10 +30,10 @@ public class DataInitializer {
         return args -> {
 
             // Usuario demo
-            UsuarioModel usuario = usuarioRepository
+            Usuario usuario = usuarioRepository
                     .findByEmail("demo@cale.com")
                     .orElseGet(() -> {
-                        UsuarioModel nuevoUsuario = new UsuarioModel();
+                        Usuario nuevoUsuario = new Usuario();
 
                         nuevoUsuario.setNombre("Usuario");
                         nuevoUsuario.setApellido("Demo");
@@ -48,24 +46,24 @@ public class DataInitializer {
                     });
 
             // Categoría demo
-            CategoriaModel categoria = categoriaRepository.findAll()
+            Categoria categoria = categoriaRepository.findAll()
                     .stream()
                     .filter(c -> c.getNombre().equals("Tecnología"))
                     .findFirst()
                     .orElseGet(() -> {
-                        CategoriaModel nuevaCategoria = new CategoriaModel();
+                        Categoria nuevaCategoria = new Categoria();
                         nuevaCategoria.setNombre("Tecnología");
 
                         return categoriaRepository.save(nuevaCategoria);
                     });
 
             // Post demo
-            PostModel post = postRepository.findAll()
+            Post post = postRepository.findAll()
                     .stream()
                     .filter(p -> p.getTitulo().equals("Mi primer post"))
                     .findFirst()
                     .orElseGet(() -> {
-                        PostModel nuevoPost = new PostModel();
+                        Post nuevoPost = new Post();
 
                         nuevoPost.setTitulo("Mi primer post");
                         nuevoPost.setDescripcion(
@@ -73,7 +71,7 @@ public class DataInitializer {
                         );
                         nuevoPost.setUsuario(usuario);
 
-                        HashSet<CategoriaModel> categorias = new HashSet<>();
+                        HashSet<Categoria> categorias = new HashSet<>();
                         categorias.add(categoria);
                         nuevoPost.setCategorias(categorias);
 
@@ -90,7 +88,7 @@ public class DataInitializer {
                     );
 
             if (!comentarioExiste) {
-                ComentarioModel comentario = new ComentarioModel();
+                Comentario comentario = new Comentario();
 
                 comentario.setComentario(
                         "Este es un comentario de demostración."
@@ -102,4 +100,6 @@ public class DataInitializer {
             }
         };
     }
+
+     */
 }

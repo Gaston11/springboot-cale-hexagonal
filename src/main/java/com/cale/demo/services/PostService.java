@@ -1,10 +1,15 @@
 package com.cale.demo.services;
 
-import com.cale.demo.dtos.*;
+import com.cale.demo.domain.*;
 import com.cale.demo.exepciones.NoAutorizadoException;
 import com.cale.demo.exepciones.OperacionInvalidaException;
 import com.cale.demo.exepciones.RecursoNoEncontradoException;
-import com.cale.demo.models.*;
+import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
+import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
+import com.cale.demo.infrastructure.adapter.in.web.dto.response.ComentarioResponseDto;
+import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
+import com.cale.demo.infrastructure.adapter.in.web.dto.response.PostResponseDto;
+import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseDto;
 import com.cale.demo.repositories.CategoriaRepository;
 import com.cale.demo.repositories.ComentarioRepository;
 import com.cale.demo.repositories.PostRepository;
@@ -19,6 +24,7 @@ import java.util.stream.Collectors;
 @Service
 public class PostService {
 
+    /*
     private final PostRepository postRepository;
     private final CategoriaRepository categoriaRepository;
     private final CurrentUserService currentUserService;
@@ -32,7 +38,7 @@ public class PostService {
     }
 
     public PageResponse<PostResponseDto> obtenerPosts(Pageable pageable, String titulo, Long usuarioId) {
-        Page<PostModel> pagina;
+        Page<Post> pagina;
 
         if (titulo != null && !titulo.isBlank()) {
             pagina = postRepository.findByTituloContainingIgnoreCase(pageable, titulo);
@@ -52,47 +58,47 @@ public class PostService {
     }
 
     public PostResponseDto guardarPost(PostRequestDto postRequestDto) {
-        UsuarioModel usuarioModel = this.currentUserService.getCurrentUser();
+        Usuario usuario = this.currentUserService.getCurrentUser();
 
-        PostModel postModel = new PostModel();
-        postModel.setTitulo(postRequestDto.getTitulo());
-        postModel.setDescripcion(postRequestDto.getDescripcion());
+        Post post = new Post();
+        post.setTitulo(postRequestDto.getTitulo());
+        post.setDescripcion(postRequestDto.getDescripcion());
 
-        postModel.setUsuario(usuarioModel);
+        post.setUsuario(usuario);
 
         Set<Long> categoriaModelSet = postRequestDto.getCategoriaIds();
         if (categoriaModelSet.isEmpty()) {
             throw new OperacionInvalidaException("El post debe tener al menos una categoria");
         }
 
-        Set<CategoriaModel> categorias = categoriaModelSet.stream()
+        Set<Categoria> categorias = categoriaModelSet.stream()
                 .map(this::buscarCategoriaPorId)
                 .collect(Collectors.toSet());
 
-        postModel.setCategorias(categorias);
-        return convertirADto(postRepository.save(postModel));
+        post.setCategorias(categorias);
+        return convertirADto(postRepository.save(post));
     }
 
-    private CategoriaModel buscarCategoriaPorId(Long id){
+    private Categoria buscarCategoriaPorId(Long id){
        return categoriaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No existe categoria con el id " + id));
     }
 
-    private PostResponseDto convertirADto(PostModel postModel) {
+    private PostResponseDto convertirADto(Post post) {
         UsuarioResponseDto usuarioResponseDto = new UsuarioResponseDto();
         PostResponseDto postResponseDto = new PostResponseDto();
-        postResponseDto.setId(postModel.getId());
-        postResponseDto.setTitulo(postModel.getTitulo());
-        postResponseDto.setDescripcion(postModel.getDescripcion());
-        usuarioResponseDto.setNombre(postModel.getUsuario().getNombre());
-        usuarioResponseDto.setId(postModel.getUsuario().getId());
+        postResponseDto.setId(post.getId());
+        postResponseDto.setTitulo(post.getTitulo());
+        postResponseDto.setDescripcion(post.getDescripcion());
+        usuarioResponseDto.setNombre(post.getUsuario().getNombre());
+        usuarioResponseDto.setId(post.getUsuario().getId());
         postResponseDto.setUsuario(usuarioResponseDto);
-        postResponseDto.setFechaCreacion(postModel.getFechaCreacion());
-        postResponseDto.setFechaActualizacion(postModel.getFechaModificacion());
+        postResponseDto.setFechaCreacion(post.getFechaCreacion());
+        postResponseDto.setFechaActualizacion(post.getFechaModificacion());
         postResponseDto.setNombreCategorias(
-                postModel.getCategorias()
+                post.getCategorias()
                         .stream()
-                        .map(CategoriaModel::getNombre)
+                        .map(Categoria::getNombre)
                         .collect(Collectors.toSet())
         );
 
@@ -103,17 +109,17 @@ public class PostService {
         return convertirADto(obtenerPostModelPorID(id));
     }
 
-    private PostModel obtenerPostModelPorID(Long id) {
+    private Post obtenerPostModelPorID(Long id) {
         return postRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Post no encontrado con ID: " + id));
     }
 
     public void eliminarPost(Long id) {
-        UsuarioModel usuarioModel = this.currentUserService.getCurrentUser();
-        PostModel postActual = obtenerPostModelPorID(id);
+        Usuario usuario = this.currentUserService.getCurrentUser();
+        Post postActual = obtenerPostModelPorID(id);
 
-        if ((!postActual.getUsuario().getId().equals(usuarioModel.getId()))
-                && (usuarioModel.getRol() != Rol.ADMIN) ) {
+        if ((!postActual.getUsuario().getId().equals(usuario.getId()))
+                && (usuario.getRol() != Rol.ADMIN) ) {
             throw new NoAutorizadoException("No puedes eliminar este post");
         }
 
@@ -121,12 +127,12 @@ public class PostService {
     }
 
     public PostResponseDto actualizarPost(@Valid PostRequestDto postRequestDto, Long id) {
-        UsuarioModel usuarioModel = this.currentUserService.getCurrentUser();
+        Usuario usuario = this.currentUserService.getCurrentUser();
 
-        PostModel postActual = obtenerPostModelPorID(id);
+        Post postActual = obtenerPostModelPorID(id);
 
-        if ((!postActual.getUsuario().getId().equals(usuarioModel.getId()))
-                && (usuarioModel.getRol() != Rol.ADMIN) ) {
+        if ((!postActual.getUsuario().getId().equals(usuario.getId()))
+                && (usuario.getRol() != Rol.ADMIN) ) {
             throw new NoAutorizadoException("No puedes editar este post");
         }
 
@@ -138,29 +144,29 @@ public class PostService {
 
         postActual.setTitulo(postRequestDto.getTitulo());
         postActual.setDescripcion(postRequestDto.getDescripcion());
-        Set<CategoriaModel> categoriaModels = postRequestDto.getCategoriaIds().stream()
+        Set<Categoria> categorias = postRequestDto.getCategoriaIds().stream()
                 .map(this::buscarCategoriaPorId)
                 .collect(Collectors.toSet());
 
-        postActual.setCategorias(categoriaModels);
+        postActual.setCategorias(categorias);
 
         return convertirADto(postRepository.save(postActual));
     }
 
     public ComentarioResponseDto guardarComentario(Long id, ComentarioRequestDto comentarioRequestDto) {
-        UsuarioModel usuarioModel = this.currentUserService.getCurrentUser();
-        PostModel postActual = obtenerPostModelPorID(id);
-        ComentarioModel comentarioModel = new ComentarioModel();
+        Usuario usuario = this.currentUserService.getCurrentUser();
+        Post postActual = obtenerPostModelPorID(id);
+        Comentario comentario = new Comentario();
         ComentarioResponseDto comentarioResponseDto = new ComentarioResponseDto();
 
-        comentarioModel.setPost(postActual);
-        comentarioModel.setComentario(comentarioRequestDto.getComentario());
-        comentarioModel.setUsuario(usuarioModel);
-        this.comentarioRepository.save(comentarioModel);
-        comentarioResponseDto.setComentario(comentarioModel.getComentario());
-        comentarioResponseDto.setId(comentarioModel.getId());
-        comentarioResponseDto.setFechaCreacion(comentarioModel.getFechaCreacion());
-        comentarioResponseDto.setFechaActualizacion(comentarioModel.getFechaModificacion());
+        comentario.setPost(postActual);
+        comentario.setComentario(comentarioRequestDto.getComentario());
+        comentario.setUsuario(usuario);
+        this.comentarioRepository.save(comentario);
+        comentarioResponseDto.setComentario(comentario.getComentario());
+        comentarioResponseDto.setId(comentario.getId());
+        comentarioResponseDto.setFechaCreacion(comentario.getFechaCreacion());
+        comentarioResponseDto.setFechaActualizacion(comentario.getFechaModificacion());
 
         return comentarioResponseDto;
     }
@@ -170,16 +176,18 @@ public class PostService {
 
         obtenerPostModelPorID(id);
 
-        Set<ComentarioModel> comentarioModelSet =
+        Set<Comentario> comentarioSet =
                 comentarioRepository.findByPostId(id);
-        for (ComentarioModel comentarioModel : comentarioModelSet) {
+        for (Comentario comentario : comentarioSet) {
             ComentarioResponseDto comentarioResponseDto = new ComentarioResponseDto();
-            comentarioResponseDto.setComentario(comentarioModel.getComentario());
-            comentarioResponseDto.setId(comentarioModel.getId());
-            comentarioResponseDto.setFechaCreacion(comentarioModel.getFechaCreacion());
-            comentarioResponseDto.setFechaActualizacion(comentarioModel.getFechaModificacion());
+            comentarioResponseDto.setComentario(comentario.getComentario());
+            comentarioResponseDto.setId(comentario.getId());
+            comentarioResponseDto.setFechaCreacion(comentario.getFechaCreacion());
+            comentarioResponseDto.setFechaActualizacion(comentario.getFechaModificacion());
             comentarioResponseDtos.add(comentarioResponseDto);
         }
         return comentarioResponseDtos;
     }
+
+     */
 }

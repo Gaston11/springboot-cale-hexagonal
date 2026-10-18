@@ -1,7 +1,7 @@
 package com.cale.demo.services;
 
 import com.cale.demo.exepciones.RecursoNoEncontradoException;
-import com.cale.demo.models.UsuarioModel;
+import com.cale.demo.domain.Usuario;
 import com.cale.demo.repositories.UsuarioRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -16,7 +16,7 @@ public class CurrentUserService {
         this.usuarioRepository = usuarioRepository;
     }
 
-    public UsuarioModel getCurrentUser() {
+    public Usuario getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
 

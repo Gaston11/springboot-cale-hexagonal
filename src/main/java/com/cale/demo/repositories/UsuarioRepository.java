@@ -1,16 +1,15 @@
 package com.cale.demo.repositories;
 
-import com.cale.demo.models.UsuarioModel;
+import com.cale.demo.domain.Usuario;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface UsuarioRepository extends JpaRepository<UsuarioModel, Long> {
-    List<UsuarioModel> findByPrioridad(Integer prioridad);
+public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
+    List<Usuario> findByPrioridad(Integer prioridad);
 
-    Optional<UsuarioModel> findByEmail(String email);
+    Optional<Usuario> findByEmail(String email);
 }

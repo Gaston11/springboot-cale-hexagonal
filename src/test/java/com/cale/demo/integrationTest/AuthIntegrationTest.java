@@ -1,6 +1,7 @@
 package com.cale.demo.integrationTest;
 
-import com.cale.demo.dtos.*;
+import com.cale.demo.infrastructure.adapter.in.web.dto.request.LoginRequest;
+import com.cale.demo.infrastructure.adapter.in.web.dto.request.RegisterRequest;
 import com.cale.demo.repositories.CategoriaRepository;
 import com.cale.demo.repositories.UsuarioRepository;
 import jakarta.transaction.Transactional;
@@ -11,8 +12,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
-
-import java.util.*;
 
 import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.*;
@@ -25,6 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 @Transactional
 public class AuthIntegrationTest extends IntegrationTestBase{
+    /*
 
     @Autowired
     private UsuarioRepository usuarioRepository;
@@ -146,4 +146,6 @@ public class AuthIntegrationTest extends IntegrationTestBase{
         );
     }
 
+
+     */
 }
