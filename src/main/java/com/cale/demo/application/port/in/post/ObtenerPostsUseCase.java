@@ -7,4 +7,6 @@ import org.springframework.data.domain.Pageable;
 public interface ObtenerPostsUseCase {
 
     PageResponse<PostResponseDto> obtenerPosts(Pageable pageable, String titulo, Long usuarioId);
+
+    PostResponseDto obtenerPostPorID(Long id);
 }

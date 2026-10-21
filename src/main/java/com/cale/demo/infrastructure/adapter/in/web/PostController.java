@@ -94,7 +94,7 @@ public class PostController {
         return crearPostUseCase.createPost(postRequestDto,email);
     }
 
-    /*
+
     @Operation(
             summary = "Obtener un post por ID",
             description = "Devuelve un post existente junto con su usuario y categorías."
@@ -113,8 +113,9 @@ public class PostController {
     })
     @GetMapping(path = "/{id}")
     public PostResponseDto obtenerPostPorID(@PathVariable("id") Long id){
-        return postService.obtenerPostPorID(id);
+        return obtenerPostsUseCase.obtenerPostPorID(id);
     }
+     /*
 
     @Operation(
             summary = "Eliminar un post por ID",

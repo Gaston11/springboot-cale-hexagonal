@@ -24,8 +24,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.*;
 
 public class PostServiceTest {
 
@@ -67,7 +66,7 @@ public class PostServiceTest {
     }
 
     @Test
-    public void obtenerPosts() {
+    public void obtenerPostsDebeRetornarPageCorrectamente() {
         PostRepositoryPort postRepositoryPort = Mockito.mock(PostRepositoryPort.class);
         ObtenerPostsService postService = new ObtenerPostsService(postRepositoryPort);
 
@@ -101,7 +100,109 @@ public class PostServiceTest {
 
         verify(postRepositoryPort).findAll(pageable);
 
+    }
 
+    @Test
+    void obtenerPostsDebeFiltrarPorUsuarioId() {
+        PostRepositoryPort postRepositoryPort = Mockito.mock(PostRepositoryPort.class);
+        ObtenerPostsService postService = new ObtenerPostsService(postRepositoryPort);
+
+        Usuario usuario = new Usuario(10L,"Usuario","mail@mail.com",1,"prueba");
+        Categoria categoria = new Categoria("java");
+        Set<Categoria> categorias = new HashSet<>();
+        categorias.add(categoria);
+
+        Post post = new Post("titulo","descripción",usuario,categorias);
+        post.setId(1L);
+        post.setTitulo("titulo");
+        post.setDescripcion("descripcion");
+
+        Pageable pageable = PageRequest.of(0, 1);
+
+        Page<Post> pagina =
+                new PageImpl<>(List.of(post), pageable, 1);
+
+        when(postRepositoryPort.findByUsuarioId(pageable, 10L))
+                .thenReturn(pagina);
+
+        Assertions.assertDoesNotThrow(
+                () -> postService.obtenerPosts(pageable, null, 10L)
+        );
+
+        verify(postRepositoryPort).findByUsuarioId(pageable, 10L);
+        verify(postRepositoryPort, never()).findByTituloContainingIgnoreCase(any(Pageable.class), anyString());
+    }
+
+    @Test
+    void obtenerPostsDebeDarPrioridadAlFiltroPorTitulo() {
+        PostRepositoryPort postRepositoryPort = Mockito.mock(PostRepositoryPort.class);
+        ObtenerPostsService postService = new ObtenerPostsService(postRepositoryPort);
+
+        Pageable pageable = PageRequest.of(0, 1);
+
+        Usuario usuario = new Usuario(10L,"Usuario","mail@mail.com",1,"prueba");
+        Categoria categoria = new Categoria("java");
+        Set<Categoria> categorias = new HashSet<>();
+        categorias.add(categoria);
+
+        Post post = new Post("titulo","descripción",usuario,categorias);
+        post.setId(1L);
+        post.setTitulo("titulo");
+        post.setDescripcion("descripcion");
+
+        Page<Post> pagina =
+                new PageImpl<>(List.of(post), pageable, 1);
+
+        when(postRepositoryPort.findByTituloContainingIgnoreCase(pageable, "titulo"))
+                .thenReturn(pagina);
+
+        PageResponse<PostResponseDto> resultado =
+                postService.obtenerPosts(pageable, "titulo", 10L);
+
+        Assertions.assertEquals(1, resultado.getContenido().size());
+
+        verify(postRepositoryPort)
+                .findByTituloContainingIgnoreCase(pageable, "titulo");
+
+        verify(postRepositoryPort, never())
+                .findByUsuarioId(any(Pageable.class), anyLong());
+
+        verify(postRepositoryPort, never())
+                .findAll(any(Pageable.class));
+    }
+
+    @Test
+    void obtenerPostsDebeFiltrarPorId() {
+        PostRepositoryPort postRepositoryPort = Mockito.mock(PostRepositoryPort.class);
+        ObtenerPostsService postService = new ObtenerPostsService(postRepositoryPort);
+
+        Pageable pageable = PageRequest.of(0, 1);
+
+        Usuario usuario = new Usuario(10L,"Usuario","mail@mail.com",1,"prueba");
+        Categoria categoria = new Categoria("java");
+        Set<Categoria> categorias = new HashSet<>();
+        categorias.add(categoria);
+
+        Post post = new Post("titulo","descripción",usuario,categorias);
+        post.setId(1L);
+        post.setTitulo("titulo");
+        post.setDescripcion("descripcion");
+
+        PostResponseDto postResponseDto = new PostResponseDto();
+        postResponseDto.setTitulo("titulo");
+        postResponseDto.setDescripcion("descripcion");
+
+        when(postRepositoryPort.findPostById(1L))
+                .thenReturn(postResponseDto);
+
+        Assertions.assertDoesNotThrow(
+                () -> postService.obtenerPostPorID(1L)
+        );
+
+        verify(postRepositoryPort).findPostById(1L);
+        PostResponseDto resultado = postService.obtenerPostPorID(1L);
+        Assertions.assertEquals("titulo",resultado.getTitulo());
+        Assertions.assertEquals("descripcion",resultado.getDescripcion());
 
     }
 }

@@ -4,7 +4,9 @@ import com.cale.demo.application.port.out.post.PostRepositoryPort;
 import com.cale.demo.domain.Categoria;
 import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
+import com.cale.demo.exepciones.RecursoNoEncontradoException;
+import com.cale.demo.infrastructure.adapter.in.web.dto.response.PostResponseDto;
+import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseDto;
 import com.cale.demo.infrastructure.persistence.entity.categoria.SpringDataCategoriaRepository;
 import com.cale.demo.infrastructure.persistence.entity.post.PostJPAEntity;
 import com.cale.demo.infrastructure.persistence.entity.post.SpringDataPostRepository;
@@ -14,12 +16,9 @@ import com.cale.demo.infrastructure.persistence.entity.categoria.CategoriaJPAEnt
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -85,6 +84,36 @@ public class PostRepositoryAdapter implements PostRepositoryPort {
             return post;
         });
         return postPage;
+    }
+
+    @Override
+    public PostResponseDto findPostById(Long id) {
+        PostJPAEntity postJPAEntity = this.postRepository.findById(id).orElseThrow(() ->
+                new RecursoNoEncontradoException("Post no encontrado con id: " + id));
+
+        PostResponseDto postResponseDto = new PostResponseDto();
+        postResponseDto.setTitulo(postJPAEntity.getTitulo());
+        postResponseDto.setDescripcion(postJPAEntity.getDescripcion());
+        UsuarioResponseDto usuarioResponseDto = new UsuarioResponseDto();
+        usuarioResponseDto.setId(postJPAEntity.getUsuario().getId());
+        usuarioResponseDto.setNombre(postJPAEntity.getUsuario().getNombre());
+        usuarioResponseDto.setFechaActualizacion(postJPAEntity.getUsuario().getFechaModificacion());
+        usuarioResponseDto.setFechaCreacion(postJPAEntity.getUsuario().getFechaCreacion());
+
+        postResponseDto.setUsuario(usuarioResponseDto);
+
+        postResponseDto.setId(postJPAEntity.getId());
+        postResponseDto.setFechaActualizacion(postJPAEntity.getFechaModificacion());
+        postResponseDto.setFechaCreacion(postJPAEntity.getFechaCreacion());
+
+        Set<String> categorias = new HashSet<>();
+        Set<CategoriaJPAEntity> categoriasEntity = postJPAEntity.getCategorias();
+        for (CategoriaJPAEntity categoriaEntity : categoriasEntity) {
+            categorias.add(categoriaEntity.getNombre());
+        }
+        postResponseDto.setNombreCategorias(categorias);
+
+        return postResponseDto;
     }
 
     private Usuario convertirUsuarioJPAEntityAUsuario(UsuarioJPAEntity usuarioJPAEntity) {

@@ -36,4 +36,9 @@ public class ObtenerPostsService extends ToolsPost implements ObtenerPostsUseCas
                 page.getTotalPages()
         );
     }
+
+    @Override
+    public PostResponseDto obtenerPostPorID(Long id) {
+        return this.postRepositoryPort.findPostById(id);
+    }
 }
