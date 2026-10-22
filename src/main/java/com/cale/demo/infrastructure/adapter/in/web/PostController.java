@@ -1,6 +1,7 @@
 package com.cale.demo.infrastructure.adapter.in.web;
 
 import com.cale.demo.application.port.in.post.CrearPostUseCase;
+import com.cale.demo.application.port.in.post.EliminarPostUseCase;
 import com.cale.demo.application.port.in.post.ObtenerPostsUseCase;
 import com.cale.demo.exepciones.ErrorResponse;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
@@ -38,10 +39,13 @@ public class PostController {
 
     final CrearPostUseCase crearPostUseCase;
     final ObtenerPostsUseCase obtenerPostsUseCase;
+    final EliminarPostUseCase eliminarPostUseCase;
 
-    public PostController(CrearPostUseCase crearPostUseCase,  ObtenerPostsUseCase obtenerPostsUseCase) {
+    public PostController(CrearPostUseCase crearPostUseCase,  ObtenerPostsUseCase obtenerPostsUseCase,
+                          EliminarPostUseCase eliminarPostUseCase) {
         this.crearPostUseCase = crearPostUseCase;
         this.obtenerPostsUseCase = obtenerPostsUseCase;
+        this.eliminarPostUseCase = eliminarPostUseCase;
     }
 
     @Autowired
@@ -115,7 +119,6 @@ public class PostController {
     public PostResponseDto obtenerPostPorID(@PathVariable("id") Long id){
         return obtenerPostsUseCase.obtenerPostPorID(id);
     }
-     /*
 
     @Operation(
             summary = "Eliminar un post por ID",
@@ -134,9 +137,11 @@ public class PostController {
     })
     @DeleteMapping(path = "/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void eliminarPost(@PathVariable("id") Long id){
-        postService.eliminarPost(id);
+    public void eliminarPost(@PathVariable("id") Long id, Authentication authentication) {
+        String email = authentication.getName();
+        this.eliminarPostUseCase.eliminarPost(id,email);
     }
+     /*
 
     @Operation(
             summary = "Editar post",

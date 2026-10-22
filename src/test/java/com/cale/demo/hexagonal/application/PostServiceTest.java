@@ -4,13 +4,21 @@ import com.cale.demo.application.port.out.categoria.CategoriaRepositoryPort;
 import com.cale.demo.application.port.out.post.PostRepositoryPort;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.application.service.post.CrearPostService;
+import com.cale.demo.application.service.post.EliminarPostService;
 import com.cale.demo.application.service.post.ObtenerPostsService;
 import com.cale.demo.domain.Categoria;
 import com.cale.demo.domain.Post;
+import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
+import com.cale.demo.exepciones.NoAutorizadoException;
+import com.cale.demo.exepciones.RecursoNoEncontradoException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PostResponseDto;
+import com.cale.demo.infrastructure.adapter.out.PostRepositoryAdapter;
+import com.cale.demo.infrastructure.persistence.entity.categoria.SpringDataCategoriaRepository;
+import com.cale.demo.infrastructure.persistence.entity.post.SpringDataPostRepository;
+import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuarioRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -176,8 +184,6 @@ public class PostServiceTest {
         PostRepositoryPort postRepositoryPort = Mockito.mock(PostRepositoryPort.class);
         ObtenerPostsService postService = new ObtenerPostsService(postRepositoryPort);
 
-        Pageable pageable = PageRequest.of(0, 1);
-
         Usuario usuario = new Usuario(10L,"Usuario","mail@mail.com",1,"prueba");
         Categoria categoria = new Categoria("java");
         Set<Categoria> categorias = new HashSet<>();
@@ -188,12 +194,8 @@ public class PostServiceTest {
         post.setTitulo("titulo");
         post.setDescripcion("descripcion");
 
-        PostResponseDto postResponseDto = new PostResponseDto();
-        postResponseDto.setTitulo("titulo");
-        postResponseDto.setDescripcion("descripcion");
-
         when(postRepositoryPort.findPostById(1L))
-                .thenReturn(postResponseDto);
+                .thenReturn(post);
 
         Assertions.assertDoesNotThrow(
                 () -> postService.obtenerPostPorID(1L)
@@ -203,6 +205,116 @@ public class PostServiceTest {
         PostResponseDto resultado = postService.obtenerPostPorID(1L);
         Assertions.assertEquals("titulo",resultado.getTitulo());
         Assertions.assertEquals("descripcion",resultado.getDescripcion());
+
+    }
+
+    @Test
+    void eliminarPostDebeLanzarExcepcionSiPostNoExiste() {
+        SpringDataPostRepository repository =
+                Mockito.mock(SpringDataPostRepository.class);
+        SpringDataUsuarioRepository usuarioRepository = Mockito.mock(SpringDataUsuarioRepository.class);
+        SpringDataCategoriaRepository categoriaRepository = Mockito.mock(SpringDataCategoriaRepository.class);
+
+        PostRepositoryAdapter adapter =
+                new PostRepositoryAdapter(repository, usuarioRepository, categoriaRepository);
+
+        Mockito.when(repository.existsById(1L))
+                .thenReturn(false);
+
+        Assertions.assertThrows(
+                RecursoNoEncontradoException.class,
+                () -> adapter.eliminarPost(1L)
+        );
+
+        Mockito.verify(repository, Mockito.never())
+                .deleteById(1L);
+    }
+
+    @Test
+    void usuarioDebeEliminarPostCorrectamente(){
+
+        PostRepositoryPort postRepositoryPort = Mockito.mock(PostRepositoryPort.class);
+        UsuarioRepositoryPort usuarioRepositoryPort = Mockito.mock(UsuarioRepositoryPort.class);
+        EliminarPostService postService = new EliminarPostService(postRepositoryPort,usuarioRepositoryPort);
+
+        Usuario usuario = new Usuario(10L,"Usuario","mail@mail.com",1,"prueba");
+
+        Categoria categoria = new Categoria("java");
+        Set<Categoria> categorias = new HashSet<>();
+        categorias.add(categoria);
+
+        Post post = new Post("titulo","descripción",usuario,categorias);
+        post.setId(1L);
+        post.setTitulo("titulo");
+        post.setDescripcion("descripcion");
+
+        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
+        when(postRepositoryPort.findPostById(1L)).thenReturn(post);
+
+        postService.eliminarPost(1L,"mail@mail.com");
+        verify(postRepositoryPort).eliminarPost(1L);
+
+    }
+
+    @Test
+    void usuarioNoDebeEliminarPostAjenoCorrectamente(){
+
+        PostRepositoryPort postRepositoryPort = Mockito.mock(PostRepositoryPort.class);
+        UsuarioRepositoryPort usuarioRepositoryPort = Mockito.mock(UsuarioRepositoryPort.class);
+        EliminarPostService postService = new EliminarPostService(postRepositoryPort,usuarioRepositoryPort);
+
+        Usuario usuario = new Usuario(10L,"Usuario","mail@mail.com",1,"prueba");
+
+        Categoria categoria = new Categoria("java");
+        Set<Categoria> categorias = new HashSet<>();
+        categorias.add(categoria);
+
+        Post post = new Post("titulo","descripción",usuario,categorias);
+        post.setId(1L);
+        post.setTitulo("titulo");
+        post.setDescripcion("descripcion");
+
+        Usuario usuarioOtro = new Usuario(20L,"UsuarioOtro","otro@mail.com",1,"otro");
+
+        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuario("OTRO@mail.com")).thenReturn(usuarioOtro);
+        when(postRepositoryPort.findPostById(1L)).thenReturn(post);
+
+
+        Assertions.assertThrows(
+                NoAutorizadoException.class,
+                () -> postService.eliminarPost(1L,"OTRO@mail.com")
+        );
+
+    }
+
+    @Test
+    void AdminDebeEliminarPostAjenoCorrectamente(){
+
+        PostRepositoryPort postRepositoryPort = Mockito.mock(PostRepositoryPort.class);
+        UsuarioRepositoryPort usuarioRepositoryPort = Mockito.mock(UsuarioRepositoryPort.class);
+        EliminarPostService postService = new EliminarPostService(postRepositoryPort,usuarioRepositoryPort);
+
+        Usuario usuario = new Usuario(10L,"Usuario","mail@mail.com",1,"prueba");
+
+        Categoria categoria = new Categoria("java");
+        Set<Categoria> categorias = new HashSet<>();
+        categorias.add(categoria);
+
+        Post post = new Post("titulo","descripción",usuario,categorias);
+        post.setId(1L);
+        post.setTitulo("titulo");
+        post.setDescripcion("descripcion");
+
+        Usuario usuarioAdmin = new Usuario(20L,"admin","admin@mail.com",1,"admin");
+        usuarioAdmin.setRol(Rol.ADMIN);
+
+        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuario("admin@mail.com")).thenReturn(usuarioAdmin);
+        when(postRepositoryPort.findPostById(1L)).thenReturn(post);
+
+        postService.eliminarPost(1L,"admin@mail.com");
+        verify(postRepositoryPort).eliminarPost(1L);
 
     }
 }

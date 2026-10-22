@@ -15,5 +15,7 @@ public interface PostRepositoryPort {
 
     Page<Post> findAll(Pageable pageable);
 
-    PostResponseDto findPostById(Long id);
+    Post findPostById(Long id);
+
+    void eliminarPost(Long id);
 }

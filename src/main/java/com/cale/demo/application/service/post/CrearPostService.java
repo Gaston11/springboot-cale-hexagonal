@@ -1,7 +1,6 @@
 package com.cale.demo.application.service.post;
 
 import com.cale.demo.application.port.in.post.CrearPostUseCase;
-import com.cale.demo.application.port.in.post.ObtenerPostsUseCase;
 import com.cale.demo.application.port.out.categoria.CategoriaRepositoryPort;
 import com.cale.demo.application.port.out.post.PostRepositoryPort;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;

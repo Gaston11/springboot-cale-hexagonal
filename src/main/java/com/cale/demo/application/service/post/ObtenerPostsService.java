@@ -39,6 +39,7 @@ public class ObtenerPostsService extends ToolsPost implements ObtenerPostsUseCas
 
     @Override
     public PostResponseDto obtenerPostPorID(Long id) {
-        return this.postRepositoryPort.findPostById(id);
+        Post post = this.postRepositoryPort.findPostById(id);
+        return this.convertirPostADto(post);
     }
 }
