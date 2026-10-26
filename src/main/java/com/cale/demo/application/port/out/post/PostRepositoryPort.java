@@ -1,7 +1,6 @@
 package com.cale.demo.application.port.out.post;
 
 import com.cale.demo.domain.Post;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.PostResponseDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -18,4 +17,6 @@ public interface PostRepositoryPort {
     Post findPostById(Long id);
 
     void eliminarPost(Long id);
+
+    Post actualizarPost(Post post);
 }

@@ -3,6 +3,7 @@ package com.cale.demo.hexagonal.application;
 import com.cale.demo.application.port.out.categoria.CategoriaRepositoryPort;
 import com.cale.demo.application.port.out.post.PostRepositoryPort;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
+import com.cale.demo.application.service.post.ActualizarPostService;
 import com.cale.demo.application.service.post.CrearPostService;
 import com.cale.demo.application.service.post.EliminarPostService;
 import com.cale.demo.application.service.post.ObtenerPostsService;
@@ -316,5 +317,135 @@ public class PostServiceTest {
         postService.eliminarPost(1L,"admin@mail.com");
         verify(postRepositoryPort).eliminarPost(1L);
 
+    }
+
+    @Test
+    void usuarioPuedeActualizarSuPostCorrectamente(){
+        PostRepositoryPort postRepositoryPort = Mockito.mock(PostRepositoryPort.class);
+        UsuarioRepositoryPort usuarioRepositoryPort = Mockito.mock(UsuarioRepositoryPort.class);
+        CategoriaRepositoryPort categoriaRepositoryPort = Mockito.mock(CategoriaRepositoryPort.class);
+        ActualizarPostService postService = new ActualizarPostService(postRepositoryPort,usuarioRepositoryPort,
+                categoriaRepositoryPort);
+
+        Usuario usuario = new Usuario(10L,"Usuario","mail@mail.com",1,"prueba");
+
+        Categoria categoria = new Categoria("java");
+        Categoria categoria2 = new Categoria("python");
+
+        Set<Categoria> categorias = new HashSet<>();
+        categorias.add(categoria);
+
+        Post post = new Post("titulo","descripción",usuario,categorias);
+        post.setId(1L);
+
+        categorias.add(categoria2);
+        Post postActualizado = new Post("titulo Actualizado","descripción Actualizada",usuario,categorias);
+
+        PostRequestDto postRequestDto = new PostRequestDto();
+        postRequestDto.setTitulo("titulo Actualizado");
+        postRequestDto.setDescripcion("descripción Actualizada");
+        Set<Long> categoriasActualizada = new HashSet<>();
+        categoriasActualizada.add(1L);
+        categoriasActualizada.add(2L);
+        postRequestDto.setCategoriaIds(categoriasActualizada);
+
+        when(postRepositoryPort.findPostById(1L)).thenReturn(post);
+        when(postRepositoryPort.actualizarPost(post)).thenReturn(postActualizado);
+        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
+        when(categoriaRepositoryPort.buscarPorId(1L)).thenReturn(Optional.of(categoria));
+        when(categoriaRepositoryPort.buscarPorId(2L)).thenReturn(Optional.of(categoria2));
+
+        PostResponseDto postResponseDto = postService.actualizarPost(postRequestDto,1L,"mail@mail.com");
+
+        verify(postRepositoryPort).actualizarPost(post);
+        Assertions.assertEquals("titulo Actualizado", postResponseDto.getTitulo());
+        Assertions.assertEquals("descripción Actualizada", postResponseDto.getDescripcion());
+        Assertions.assertTrue(postResponseDto.getNombreCategorias().contains("java"));
+        Assertions.assertTrue(postResponseDto.getNombreCategorias().contains("python"));
+    }
+
+    @Test
+    void usuarioNoPuedeActualizarPostAjeno(){
+        PostRepositoryPort postRepositoryPort = Mockito.mock(PostRepositoryPort.class);
+        UsuarioRepositoryPort usuarioRepositoryPort = Mockito.mock(UsuarioRepositoryPort.class);
+        CategoriaRepositoryPort categoriaRepositoryPort = Mockito.mock(CategoriaRepositoryPort.class);
+        ActualizarPostService postService = new ActualizarPostService(postRepositoryPort,usuarioRepositoryPort,
+                categoriaRepositoryPort);
+
+        Usuario usuario = new Usuario(10L,"Usuario","mail@mail.com",1,"prueba");
+        Usuario usuarioAjeno = new Usuario(20L,"UsuarioAjeno","ajeno@mail.com",1,"ajeno");
+
+        Categoria categoria = new Categoria("java");
+        Categoria categoria2 = new Categoria("python");
+
+        Set<Categoria> categorias = new HashSet<>();
+        categorias.add(categoria);
+        categorias.add(categoria2);
+
+        Post post = new Post("titulo","descripción",usuario,categorias);
+
+        PostRequestDto postRequestDto = new PostRequestDto();
+        postRequestDto.setTitulo("titulo Actualizado");
+        postRequestDto.setDescripcion("descripción Actualizada");
+        Set<Long> categoriasActualizada = new HashSet<>();
+        categoriasActualizada.add(1L);
+        postRequestDto.setCategoriaIds(categoriasActualizada);
+
+        when(postRepositoryPort.findPostById(1L)).thenReturn(post);
+        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuario("ajeno@mail.com")).thenReturn(usuarioAjeno);
+        when(categoriaRepositoryPort.buscarPorId(1L)).thenReturn(Optional.of(categoria));
+        when(categoriaRepositoryPort.buscarPorId(2L)).thenReturn(Optional.of(categoria2));
+
+        Assertions.assertThrows( NoAutorizadoException.class ,
+                ()-> postService.actualizarPost(postRequestDto,1L,"ajeno@mail.com"));
+
+        verify(postRepositoryPort,never()).actualizarPost(post);
+    }
+
+    @Test
+    void usuarioAdminPuedeActualizarPostAjeno(){
+        PostRepositoryPort postRepositoryPort = Mockito.mock(PostRepositoryPort.class);
+        UsuarioRepositoryPort usuarioRepositoryPort = Mockito.mock(UsuarioRepositoryPort.class);
+        CategoriaRepositoryPort categoriaRepositoryPort = Mockito.mock(CategoriaRepositoryPort.class);
+        ActualizarPostService postService = new ActualizarPostService(postRepositoryPort,usuarioRepositoryPort,
+                categoriaRepositoryPort);
+
+        Usuario usuario = new Usuario(10L,"Usuario","mail@mail.com",1,"prueba");
+        Usuario usuarioAjeno = new Usuario(20L,"UsuarioAjeno","ajeno@mail.com",1,"ajeno");
+        usuarioAjeno.setRol(Rol.ADMIN);
+
+        Categoria categoria = new Categoria("java");
+        Categoria categoria2 = new Categoria("python");
+
+        Set<Categoria> categorias = new HashSet<>();
+        categorias.add(categoria);
+        categorias.add(categoria2);
+
+        Post post = new Post("titulo","descripción",usuario,categorias);
+        categorias.remove(categoria2);
+        Post postActualizado = new Post("titulo Actualizado","descripción Actualizada",usuario,categorias);
+
+        PostRequestDto postRequestDto = new PostRequestDto();
+        postRequestDto.setTitulo("titulo Actualizado");
+        postRequestDto.setDescripcion("descripción Actualizada");
+        Set<Long> categoriasActualizada = new HashSet<>();
+        categoriasActualizada.add(1L);
+        postRequestDto.setCategoriaIds(categoriasActualizada);
+
+        when(postRepositoryPort.findPostById(1L)).thenReturn(post);
+        when(postRepositoryPort.actualizarPost(post)).thenReturn(postActualizado);
+        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuario("ajeno@mail.com")).thenReturn(usuarioAjeno);
+        when(categoriaRepositoryPort.buscarPorId(1L)).thenReturn(Optional.of(categoria));
+        when(categoriaRepositoryPort.buscarPorId(2L)).thenReturn(Optional.of(categoria2));
+
+        PostResponseDto postResponseDto = postService.actualizarPost(postRequestDto,1L,"ajeno@mail.com");
+
+        verify(postRepositoryPort).actualizarPost(post);
+        Assertions.assertEquals("titulo Actualizado", postResponseDto.getTitulo());
+        Assertions.assertEquals("descripción Actualizada", postResponseDto.getDescripcion());
+        Assertions.assertTrue(postResponseDto.getNombreCategorias().contains("java"));
+        Assertions.assertEquals(1, postResponseDto.getNombreCategorias().size());
     }
 }

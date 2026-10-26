@@ -1,5 +1,6 @@
 package com.cale.demo.infrastructure.adapter.in.web;
 
+import com.cale.demo.application.port.in.post.ActualizarPostUseCase;
 import com.cale.demo.application.port.in.post.CrearPostUseCase;
 import com.cale.demo.application.port.in.post.EliminarPostUseCase;
 import com.cale.demo.application.port.in.post.ObtenerPostsUseCase;
@@ -40,12 +41,14 @@ public class PostController {
     final CrearPostUseCase crearPostUseCase;
     final ObtenerPostsUseCase obtenerPostsUseCase;
     final EliminarPostUseCase eliminarPostUseCase;
+    final ActualizarPostUseCase actualizarPostUseCase;
 
     public PostController(CrearPostUseCase crearPostUseCase,  ObtenerPostsUseCase obtenerPostsUseCase,
-                          EliminarPostUseCase eliminarPostUseCase) {
+                          EliminarPostUseCase eliminarPostUseCase, ActualizarPostUseCase actualizarPostUseCase) {
         this.crearPostUseCase = crearPostUseCase;
         this.obtenerPostsUseCase = obtenerPostsUseCase;
         this.eliminarPostUseCase = eliminarPostUseCase;
+        this.actualizarPostUseCase = actualizarPostUseCase;
     }
 
     @Autowired
@@ -141,7 +144,6 @@ public class PostController {
         String email = authentication.getName();
         this.eliminarPostUseCase.eliminarPost(id,email);
     }
-     /*
 
     @Operation(
             summary = "Editar post",
@@ -166,10 +168,12 @@ public class PostController {
     })
     @PutMapping(path = "/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public PostResponseDto actualizarPost( @PathVariable("id") Long id, @Valid @RequestBody PostRequestDto postRequestDto) {
-        return postService.actualizarPost(postRequestDto,id);
+    public PostResponseDto actualizarPost( @PathVariable("id") Long id, @Valid @RequestBody PostRequestDto postRequestDto, Authentication authentication) {
+        String email = authentication.getName();
+        return actualizarPostUseCase.actualizarPost(postRequestDto,id,email);
     }
 
+     /*
     @Operation(
             summary = "Crear comentario",
             description = "Crear un comentario indicando el ID del post"
