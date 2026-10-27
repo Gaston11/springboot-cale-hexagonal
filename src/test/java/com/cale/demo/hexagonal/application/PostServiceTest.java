@@ -86,8 +86,6 @@ public class PostServiceTest {
 
         Post post = new Post("titulo","descripción",usuario,categorias);
         post.setId(1L);
-        post.setTitulo("titulo");
-        post.setDescripcion("descripcion");
 
         Pageable pageable = PageRequest.of(0, 1);
 
@@ -123,8 +121,6 @@ public class PostServiceTest {
 
         Post post = new Post("titulo","descripción",usuario,categorias);
         post.setId(1L);
-        post.setTitulo("titulo");
-        post.setDescripcion("descripcion");
 
         Pageable pageable = PageRequest.of(0, 1);
 
@@ -156,8 +152,6 @@ public class PostServiceTest {
 
         Post post = new Post("titulo","descripción",usuario,categorias);
         post.setId(1L);
-        post.setTitulo("titulo");
-        post.setDescripcion("descripcion");
 
         Page<Post> pagina =
                 new PageImpl<>(List.of(post), pageable, 1);
@@ -192,8 +186,6 @@ public class PostServiceTest {
 
         Post post = new Post("titulo","descripción",usuario,categorias);
         post.setId(1L);
-        post.setTitulo("titulo");
-        post.setDescripcion("descripcion");
 
         when(postRepositoryPort.findPostById(1L))
                 .thenReturn(post);
@@ -205,7 +197,7 @@ public class PostServiceTest {
         verify(postRepositoryPort).findPostById(1L);
         PostResponseDto resultado = postService.obtenerPostPorID(1L);
         Assertions.assertEquals("titulo",resultado.getTitulo());
-        Assertions.assertEquals("descripcion",resultado.getDescripcion());
+        Assertions.assertEquals("descripción",resultado.getDescripcion());
 
     }
 
@@ -246,8 +238,6 @@ public class PostServiceTest {
 
         Post post = new Post("titulo","descripción",usuario,categorias);
         post.setId(1L);
-        post.setTitulo("titulo");
-        post.setDescripcion("descripcion");
 
         when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
         when(postRepositoryPort.findPostById(1L)).thenReturn(post);
@@ -272,8 +262,6 @@ public class PostServiceTest {
 
         Post post = new Post("titulo","descripción",usuario,categorias);
         post.setId(1L);
-        post.setTitulo("titulo");
-        post.setDescripcion("descripcion");
 
         Usuario usuarioOtro = new Usuario(20L,"UsuarioOtro","otro@mail.com",1,"otro");
 
@@ -304,8 +292,6 @@ public class PostServiceTest {
 
         Post post = new Post("titulo","descripción",usuario,categorias);
         post.setId(1L);
-        post.setTitulo("titulo");
-        post.setDescripcion("descripcion");
 
         Usuario usuarioAdmin = new Usuario(20L,"admin","admin@mail.com",1,"admin");
         usuarioAdmin.setRol(Rol.ADMIN);
@@ -383,6 +369,7 @@ public class PostServiceTest {
         categorias.add(categoria2);
 
         Post post = new Post("titulo","descripción",usuario,categorias);
+        post.setId(1L);
 
         PostRequestDto postRequestDto = new PostRequestDto();
         postRequestDto.setTitulo("titulo Actualizado");

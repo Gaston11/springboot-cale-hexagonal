@@ -1,5 +1,7 @@
 package com.cale.demo.infrastructure.adapter.in.web;
 
+import com.cale.demo.application.port.in.comentario.CrearComentarioUseCase;
+import com.cale.demo.application.port.in.comentario.ObtenerComentariosUseCase;
 import com.cale.demo.application.port.in.post.ActualizarPostUseCase;
 import com.cale.demo.application.port.in.post.CrearPostUseCase;
 import com.cale.demo.application.port.in.post.EliminarPostUseCase;
@@ -42,13 +44,19 @@ public class PostController {
     final ObtenerPostsUseCase obtenerPostsUseCase;
     final EliminarPostUseCase eliminarPostUseCase;
     final ActualizarPostUseCase actualizarPostUseCase;
+    final CrearComentarioUseCase crearComentarioUseCase;
+    final ObtenerComentariosUseCase obtenerComentariosUseCase;
 
     public PostController(CrearPostUseCase crearPostUseCase,  ObtenerPostsUseCase obtenerPostsUseCase,
-                          EliminarPostUseCase eliminarPostUseCase, ActualizarPostUseCase actualizarPostUseCase) {
+                          EliminarPostUseCase eliminarPostUseCase, ActualizarPostUseCase actualizarPostUseCase,
+                          CrearComentarioUseCase crearComentarioUseCase,
+                          ObtenerComentariosUseCase obtenerComentariosUseCase) {
         this.crearPostUseCase = crearPostUseCase;
         this.obtenerPostsUseCase = obtenerPostsUseCase;
         this.eliminarPostUseCase = eliminarPostUseCase;
         this.actualizarPostUseCase = actualizarPostUseCase;
+        this.crearComentarioUseCase = crearComentarioUseCase;
+        this.obtenerComentariosUseCase = obtenerComentariosUseCase;
     }
 
     @Autowired
@@ -173,7 +181,6 @@ public class PostController {
         return actualizarPostUseCase.actualizarPost(postRequestDto,id,email);
     }
 
-     /*
     @Operation(
             summary = "Crear comentario",
             description = "Crear un comentario indicando el ID del post"
@@ -192,8 +199,10 @@ public class PostController {
     })
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(path = "/{id}/comentarios")
-    public ComentarioResponseDto guardarComentario(@PathVariable("id")  Long id, @Valid @RequestBody ComentarioRequestDto comentarioRequestDto) {
-        return this.postService.guardarComentario(id,comentarioRequestDto);
+    public ComentarioResponseDto guardarComentario(@PathVariable("id")  Long id, @Valid @RequestBody ComentarioRequestDto comentarioRequestDto,
+                                                   Authentication authentication) {
+        String email = authentication.getName();
+        return this.crearComentarioUseCase.crearComentario(id,comentarioRequestDto,email);
     }
 
     @Operation(
@@ -214,8 +223,6 @@ public class PostController {
     })
     @GetMapping(path = "/{id}/comentarios")
     public List<ComentarioResponseDto> obtenerComentarios(@PathVariable("id")  Long id){
-        return this.postService.obtenerComentarios(id);
+        return this.obtenerComentariosUseCase.obtenerComentarios(id);
     }
-
-     */
 }
