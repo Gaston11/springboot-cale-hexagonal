@@ -30,7 +30,7 @@ public class ActualizarPostService extends ToolsPost implements ActualizarPostUs
     }
 
     @Override
-    public PostResponseDto actualizarPost(PostRequestDto postRequestDto, Long id, String email) {
+    public Post actualizarPost(PostRequestDto postRequestDto, Long id, String email) {
         Post post = this.postRepositoryPort.findPostById(id);
         Usuario usuarioActual = this.usuarioRepositoryPort.obtenerUsuario(email);
 
@@ -49,12 +49,6 @@ public class ActualizarPostService extends ToolsPost implements ActualizarPostUs
         }
         post.setCategorias(categorias);
 
-        System.out.println("POST ANTES: " + post);
-        System.out.println("REPOSITORY: " + postRepositoryPort.getClass().getName());
-        Post postActualizado = this.postRepositoryPort.actualizarPost(post);
-
-        System.out.println("POST DESPUÉS: " + postActualizado);
-
-        return this.convertirPostADto(postActualizado);
+        return post;
     }
 }

@@ -1,5 +1,6 @@
 package com.cale.demo.infrastructure.adapter.in.web;
 
+import com.cale.demo.application.port.in.comentario.EliminarComentarioUseCase;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.ComentarioResponseDto;
 import com.cale.demo.exepciones.ErrorResponse;
@@ -14,6 +15,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -25,7 +27,13 @@ import org.springframework.web.bind.annotation.*;
 @SecurityRequirement(name = "bearerAuth")
 public class ComentarioController {
 
-    /*
+    final EliminarComentarioUseCase eliminarComentarioUseCase;
+
+    public ComentarioController(EliminarComentarioUseCase eliminarComentarioUseCase) {
+        this.eliminarComentarioUseCase = eliminarComentarioUseCase;
+    }
+
+
     @Autowired
     private ComentarioService comentarioService;
 
@@ -46,9 +54,12 @@ public class ComentarioController {
     })
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void eliminarComentario(@PathVariable long id) {
-        this.comentarioService.eliminarComentario(id);
+    public void eliminarComentario(@PathVariable long id, Authentication authentication) {
+        String email = authentication.getName();
+        this.eliminarComentarioUseCase.eliminarComentario(id,email);
     }
+
+    /*
 
     @Operation(
             summary = "Editar comentario",

@@ -1,8 +1,13 @@
 package com.cale.demo.application.port.out.post;
 
+import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Post;
+import com.cale.demo.domain.Usuario;
+import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+
+import java.util.List;
 
 public interface PostRepositoryPort {
 
@@ -19,4 +24,8 @@ public interface PostRepositoryPort {
     void eliminarPost(Long id);
 
     Post actualizarPost(Post post);
+
+    List<Comentario> obtenerComentarios(Long id);
+
+    Comentario crearComentario(Long id, ComentarioRequestDto comentarioRequestDto, Usuario  usuario);
 }

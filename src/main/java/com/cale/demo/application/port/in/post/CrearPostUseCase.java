@@ -1,8 +1,8 @@
 package com.cale.demo.application.port.in.post;
 
+import com.cale.demo.domain.Post;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.PostResponseDto;
 
 public interface CrearPostUseCase {
-    PostResponseDto createPost(PostRequestDto postRequestDto, String email);
+    Post createPost(PostRequestDto postRequestDto, String email);
 }

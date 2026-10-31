@@ -3,8 +3,6 @@ package com.cale.demo.application.service.post;
 import com.cale.demo.application.port.in.post.ObtenerPostsUseCase;
 import com.cale.demo.application.port.out.post.PostRepositoryPort;
 import com.cale.demo.domain.Post;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.PostResponseDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -17,7 +15,7 @@ public class ObtenerPostsService extends ToolsPost implements ObtenerPostsUseCas
     }
 
     @Override
-    public PageResponse<PostResponseDto> obtenerPosts(Pageable pageable, String titulo, Long usuarioId) {
+    public Page<Post> obtenerPosts(Pageable pageable, String titulo, Long usuarioId) {
         Page<Post> page;
 
         if(titulo != null && !titulo.isBlank()){
@@ -28,18 +26,11 @@ public class ObtenerPostsService extends ToolsPost implements ObtenerPostsUseCas
             page = postRepositoryPort.findAll(pageable);
         }
 
-        return new PageResponse<>(
-                page.getContent().stream().map(this::convertirPostADto).toList(),
-                page.getNumber(),
-                page.getSize(),
-                page.getTotalElements(),
-                page.getTotalPages()
-        );
+        return page;
     }
 
     @Override
-    public PostResponseDto obtenerPostPorID(Long id) {
-        Post post = this.postRepositoryPort.findPostById(id);
-        return this.convertirPostADto(post);
+    public Post obtenerPostPorID(Long id) {
+        return this.postRepositoryPort.findPostById(id);
     }
 }

@@ -1,17 +1,21 @@
 package com.cale.demo.infrastructure.adapter.in.web;
 
-import com.cale.demo.application.port.in.comentario.CrearComentarioUseCase;
-import com.cale.demo.application.port.in.comentario.ObtenerComentariosUseCase;
+import com.cale.demo.application.port.in.post.CrearComentarioUseCase;
+import com.cale.demo.application.port.in.post.ObtenerComentariosUseCase;
 import com.cale.demo.application.port.in.post.ActualizarPostUseCase;
 import com.cale.demo.application.port.in.post.CrearPostUseCase;
 import com.cale.demo.application.port.in.post.EliminarPostUseCase;
 import com.cale.demo.application.port.in.post.ObtenerPostsUseCase;
+import com.cale.demo.domain.Categoria;
+import com.cale.demo.domain.Comentario;
+import com.cale.demo.domain.Post;
 import com.cale.demo.exepciones.ErrorResponse;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.ComentarioResponseDto;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PostResponseDto;
+import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseDto;
 import com.cale.demo.services.PostService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -22,6 +26,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -29,7 +34,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/post")
@@ -81,7 +89,36 @@ public class PostController {
             @RequestParam(required = false) String titulo,
             @RequestParam(required = false) Long usuarioId
             ) {
-        return this.obtenerPostsUseCase.obtenerPosts(pageable, titulo, usuarioId);
+
+        Page<Post> postPage = this.obtenerPostsUseCase.obtenerPosts(pageable, titulo, usuarioId);
+
+        PageResponse<PostResponseDto> response = new PageResponse<>();
+
+        List<PostResponseDto> postResponseDtoList = new ArrayList<>();
+
+        for (Post post: postPage.getContent() ){
+            UsuarioResponseDto usuarioResponseDto = new UsuarioResponseDto();
+            usuarioResponseDto.setNombre(post.getUsuario().getNombre());
+            usuarioResponseDto.setId(post.getUsuario().getId());
+
+            Set<String> nombreCategorias = new HashSet<>();
+            for (Categoria categoria : post.getCategorias()) {
+                nombreCategorias.add(categoria.getNombre());
+            }
+
+            PostResponseDto postResponseDto = new PostResponseDto();
+            postResponseDto.setId(post.getId());
+            postResponseDto.setTitulo(post.getTitulo());
+            postResponseDto.setNombreCategorias(nombreCategorias);
+            //postResponseDto.setFechaActualizacion();
+            //postResponseDto.setFechaCreacion(post.get);
+            postResponseDto.setUsuario(usuarioResponseDto);
+            postResponseDtoList.add(postResponseDto);
+        }
+        response.setContenido(postResponseDtoList);
+
+        return response;
+
     }
 
 
@@ -106,7 +143,25 @@ public class PostController {
     public PostResponseDto guardarPost(@Valid @RequestBody PostRequestDto postRequestDto,
                                        Authentication authentication) {
         String email = authentication.getName();
-        return crearPostUseCase.createPost(postRequestDto,email);
+        Post post = crearPostUseCase.createPost(postRequestDto,email);
+
+        UsuarioResponseDto usuarioResponseDto = new UsuarioResponseDto();
+        usuarioResponseDto.setNombre(post.getUsuario().getNombre());
+        usuarioResponseDto.setId(post.getUsuario().getId());
+
+        Set<String> nombreCategorias = new HashSet<>();
+        for (Categoria categoria : post.getCategorias()) {
+            nombreCategorias.add(categoria.getNombre());
+        }
+
+        PostResponseDto postResponseDto = new PostResponseDto();
+        postResponseDto.setId(post.getId());
+        postResponseDto.setTitulo(post.getTitulo());
+        postResponseDto.setNombreCategorias(nombreCategorias);
+        //postResponseDto.setFechaActualizacion();
+        //postResponseDto.setFechaCreacion(post.get);
+        postResponseDto.setUsuario(usuarioResponseDto);
+        return postResponseDto;
     }
 
 
@@ -128,7 +183,25 @@ public class PostController {
     })
     @GetMapping(path = "/{id}")
     public PostResponseDto obtenerPostPorID(@PathVariable("id") Long id){
-        return obtenerPostsUseCase.obtenerPostPorID(id);
+        Post post = obtenerPostsUseCase.obtenerPostPorID(id);
+        PostResponseDto postResponseDto = new PostResponseDto();
+        postResponseDto.setId(post.getId());
+        postResponseDto.setTitulo(post.getTitulo());
+        postResponseDto.setDescripcion(post.getDescripcion());
+
+        UsuarioResponseDto usuarioResponseDto = new UsuarioResponseDto();
+        usuarioResponseDto.setId(post.getUsuario().getId());
+        usuarioResponseDto.setNombre(post.getUsuario().getNombre());
+
+        postResponseDto.setUsuario(usuarioResponseDto);
+        Set<Categoria> categorias = post.getCategorias();
+        Set<String> categoriasNombre = new HashSet<>();
+        for (Categoria categoria : categorias) {
+            categoriasNombre.add(categoria.getNombre());
+        }
+        postResponseDto.setNombreCategorias(categoriasNombre);
+
+        return postResponseDto;
     }
 
     @Operation(
@@ -178,7 +251,24 @@ public class PostController {
     @ResponseStatus(HttpStatus.OK)
     public PostResponseDto actualizarPost( @PathVariable("id") Long id, @Valid @RequestBody PostRequestDto postRequestDto, Authentication authentication) {
         String email = authentication.getName();
-        return actualizarPostUseCase.actualizarPost(postRequestDto,id,email);
+        Post post = actualizarPostUseCase.actualizarPost(postRequestDto,id,email);
+        PostResponseDto postResponseDto = new PostResponseDto();
+        postResponseDto.setId(post.getId());
+        postResponseDto.setTitulo(post.getTitulo());
+        postResponseDto.setDescripcion(post.getDescripcion());
+
+        UsuarioResponseDto usuarioResponseDto = new UsuarioResponseDto();
+        usuarioResponseDto.setId(post.getUsuario().getId());
+        usuarioResponseDto.setNombre(post.getUsuario().getNombre());
+
+        postResponseDto.setUsuario(usuarioResponseDto);
+        Set<Categoria> categorias = post.getCategorias();
+        Set<String> categoriasNombre = new HashSet<>();
+        for (Categoria categoria : categorias) {
+            categoriasNombre.add(categoria.getNombre());
+        }
+        postResponseDto.setNombreCategorias(categoriasNombre);
+        return postResponseDto;
     }
 
     @Operation(
@@ -202,7 +292,11 @@ public class PostController {
     public ComentarioResponseDto guardarComentario(@PathVariable("id")  Long id, @Valid @RequestBody ComentarioRequestDto comentarioRequestDto,
                                                    Authentication authentication) {
         String email = authentication.getName();
-        return this.crearComentarioUseCase.crearComentario(id,comentarioRequestDto,email);
+        Comentario comentario = this.crearComentarioUseCase.crearComentario(id,comentarioRequestDto,email);
+        ComentarioResponseDto comentarioResponseDto = new ComentarioResponseDto();
+        comentarioResponseDto.setId( comentario.getId());
+        comentarioResponseDto.setComentario(comentario.getComentario());
+        return comentarioResponseDto;
     }
 
     @Operation(
@@ -223,6 +317,16 @@ public class PostController {
     })
     @GetMapping(path = "/{id}/comentarios")
     public List<ComentarioResponseDto> obtenerComentarios(@PathVariable("id")  Long id){
-        return this.obtenerComentariosUseCase.obtenerComentarios(id);
+        List<Comentario> comentarios = this.obtenerComentariosUseCase.obtenerComentarios(id);
+
+        List<ComentarioResponseDto> comentarioResponseDtos = new ArrayList<>();
+        for (Comentario comentario : comentarios) {
+            ComentarioResponseDto comentarioResponseDto = new ComentarioResponseDto();
+            comentarioResponseDto.setId(comentario.getId());
+            comentarioResponseDto.setComentario(comentario.getComentario());
+
+            comentarioResponseDtos.add(comentarioResponseDto);
+        }
+        return comentarioResponseDtos;
     }
 }

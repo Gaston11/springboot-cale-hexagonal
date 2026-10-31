@@ -9,7 +9,6 @@ import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.exepciones.RecursoNoEncontradoException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.PostResponseDto;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -29,7 +28,7 @@ public class CrearPostService extends ToolsPost implements CrearPostUseCase {
     }
 
     @Override
-    public PostResponseDto createPost(PostRequestDto postRequestDto, String email) {
+    public Post createPost(PostRequestDto postRequestDto, String email) {
         String titulo = postRequestDto.getTitulo();
         String descripcion = postRequestDto.getDescripcion();
         Usuario usuario = this.usuarioRepositoryPort.obtenerUsuario(email);
@@ -41,7 +40,7 @@ public class CrearPostService extends ToolsPost implements CrearPostUseCase {
         });
 
         Post post = new Post(titulo, descripcion, usuario, categorias);
-        return convertirPostADto(this.postRepositoryPort.createPost(post));
+        return this.postRepositoryPort.createPost(post);
     }
 
 }

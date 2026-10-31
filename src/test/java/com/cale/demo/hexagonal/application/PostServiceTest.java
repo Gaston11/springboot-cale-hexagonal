@@ -1,23 +1,20 @@
 package com.cale.demo.hexagonal.application;
 
 import com.cale.demo.application.port.out.categoria.CategoriaRepositoryPort;
+import com.cale.demo.application.port.out.comentario.ComentarioRepositoryPort;
 import com.cale.demo.application.port.out.post.PostRepositoryPort;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
-import com.cale.demo.application.service.post.ActualizarPostService;
-import com.cale.demo.application.service.post.CrearPostService;
-import com.cale.demo.application.service.post.EliminarPostService;
-import com.cale.demo.application.service.post.ObtenerPostsService;
-import com.cale.demo.domain.Categoria;
-import com.cale.demo.domain.Post;
-import com.cale.demo.domain.Rol;
-import com.cale.demo.domain.Usuario;
+import com.cale.demo.application.service.post.*;
+import com.cale.demo.domain.*;
 import com.cale.demo.exepciones.NoAutorizadoException;
 import com.cale.demo.exepciones.RecursoNoEncontradoException;
+import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PostResponseDto;
 import com.cale.demo.infrastructure.adapter.out.PostRepositoryAdapter;
 import com.cale.demo.infrastructure.persistence.entity.categoria.SpringDataCategoriaRepository;
+import com.cale.demo.infrastructure.persistence.entity.comentario.SpringDataComentarioRepository;
 import com.cale.demo.infrastructure.persistence.entity.post.SpringDataPostRepository;
 import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuarioRepository;
 import org.junit.jupiter.api.Assertions;
@@ -28,10 +25,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 import static org.mockito.Mockito.*;
 
@@ -65,13 +59,13 @@ public class PostServiceTest {
         when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
         when(postRepositoryPort.createPost(Mockito.any(Post.class))).thenReturn(post);
 
-        PostResponseDto postResponseDto = postService.createPost(postRequestDto,"mail@mail.com");
+        Post postResponse = postService.createPost(postRequestDto,"mail@mail.com");
 
-        Assertions.assertEquals(postResponseDto.getTitulo(),postRequestDto.getTitulo());
-        Assertions.assertEquals(postResponseDto.getDescripcion(),postRequestDto.getDescripcion());
-        Assertions.assertEquals(postResponseDto.getUsuario().getNombre(),usuario.getNombre());
+        Assertions.assertEquals(postResponse.getTitulo(),postRequestDto.getTitulo());
+        Assertions.assertEquals(postResponse.getDescripcion(),postRequestDto.getDescripcion());
+        Assertions.assertEquals(postResponse.getUsuario().getNombre(),usuario.getNombre());
         Assertions.assertEquals("mail@mail.com",usuario.getEmail());
-        Assertions.assertEquals(9L, postResponseDto.getId());
+        Assertions.assertEquals(9L, postResponse.getId());
     }
 
     @Test
@@ -93,17 +87,15 @@ public class PostServiceTest {
                 new PageImpl<>(List.of(post), pageable, 1);
 
         when(postRepositoryPort.findAll(pageable)).thenReturn(pagina);
-        PageResponse<PostResponseDto> resultado =
+        Page<Post> resultado =
                 postService.obtenerPosts(pageable, null, null);
 
-        Assertions.assertEquals(0, resultado.getPaginaActual());
-        Assertions.assertEquals(1, resultado.getTamanioPagina());
-        Assertions.assertEquals(1L, resultado.getTotalElementos());
-        Assertions.assertEquals(1, resultado.getTotalPaginas());
+        Assertions.assertEquals(1, resultado.getTotalElements());
+        Assertions.assertEquals(1, resultado.getTotalPages());
 
-        Assertions.assertEquals(1, resultado.getContenido().size());
-        Assertions.assertEquals(1L, resultado.getContenido().get(0).getId());
-        Assertions.assertEquals("titulo", resultado.getContenido().get(0).getTitulo());
+        Assertions.assertEquals(1L, resultado.iterator().next().getId());
+        Assertions.assertEquals("titulo", resultado.iterator().next().getTitulo());
+        Assertions.assertEquals("descripción", resultado.iterator().next().getDescripcion());
 
         verify(postRepositoryPort).findAll(pageable);
 
@@ -159,10 +151,10 @@ public class PostServiceTest {
         when(postRepositoryPort.findByTituloContainingIgnoreCase(pageable, "titulo"))
                 .thenReturn(pagina);
 
-        PageResponse<PostResponseDto> resultado =
+        Page<Post> resultado =
                 postService.obtenerPosts(pageable, "titulo", 10L);
 
-        Assertions.assertEquals(1, resultado.getContenido().size());
+        Assertions.assertEquals(1, resultado.getTotalElements());
 
         verify(postRepositoryPort)
                 .findByTituloContainingIgnoreCase(pageable, "titulo");
@@ -195,7 +187,7 @@ public class PostServiceTest {
         );
 
         verify(postRepositoryPort).findPostById(1L);
-        PostResponseDto resultado = postService.obtenerPostPorID(1L);
+        Post resultado = postService.obtenerPostPorID(1L);
         Assertions.assertEquals("titulo",resultado.getTitulo());
         Assertions.assertEquals("descripción",resultado.getDescripcion());
 
@@ -207,9 +199,10 @@ public class PostServiceTest {
                 Mockito.mock(SpringDataPostRepository.class);
         SpringDataUsuarioRepository usuarioRepository = Mockito.mock(SpringDataUsuarioRepository.class);
         SpringDataCategoriaRepository categoriaRepository = Mockito.mock(SpringDataCategoriaRepository.class);
+        SpringDataComentarioRepository comentarioRepository = Mockito.mock(SpringDataComentarioRepository.class);
 
         PostRepositoryAdapter adapter =
-                new PostRepositoryAdapter(repository, usuarioRepository, categoriaRepository);
+                new PostRepositoryAdapter(repository, usuarioRepository, categoriaRepository, comentarioRepository);
 
         Mockito.when(repository.existsById(1L))
                 .thenReturn(false);
@@ -341,13 +334,12 @@ public class PostServiceTest {
         when(categoriaRepositoryPort.buscarPorId(1L)).thenReturn(Optional.of(categoria));
         when(categoriaRepositoryPort.buscarPorId(2L)).thenReturn(Optional.of(categoria2));
 
-        PostResponseDto postResponseDto = postService.actualizarPost(postRequestDto,1L,"mail@mail.com");
+        Post postResponse = postService.actualizarPost(postRequestDto,1L,"mail@mail.com");
 
-        verify(postRepositoryPort).actualizarPost(post);
-        Assertions.assertEquals("titulo Actualizado", postResponseDto.getTitulo());
-        Assertions.assertEquals("descripción Actualizada", postResponseDto.getDescripcion());
-        Assertions.assertTrue(postResponseDto.getNombreCategorias().contains("java"));
-        Assertions.assertTrue(postResponseDto.getNombreCategorias().contains("python"));
+        Assertions.assertEquals("titulo Actualizado", postResponse.getTitulo());
+        Assertions.assertEquals("descripción Actualizada", postResponse.getDescripcion());
+        Assertions.assertTrue(postResponse.getCategorias().contains(categoria));
+        Assertions.assertTrue(postResponse.getCategorias().contains(categoria2));
     }
 
     @Test
@@ -427,12 +419,76 @@ public class PostServiceTest {
         when(categoriaRepositoryPort.buscarPorId(1L)).thenReturn(Optional.of(categoria));
         when(categoriaRepositoryPort.buscarPorId(2L)).thenReturn(Optional.of(categoria2));
 
-        PostResponseDto postResponseDto = postService.actualizarPost(postRequestDto,1L,"ajeno@mail.com");
+        Post postResponse = postService.actualizarPost(postRequestDto,1L,"ajeno@mail.com");
 
-        verify(postRepositoryPort).actualizarPost(post);
-        Assertions.assertEquals("titulo Actualizado", postResponseDto.getTitulo());
-        Assertions.assertEquals("descripción Actualizada", postResponseDto.getDescripcion());
-        Assertions.assertTrue(postResponseDto.getNombreCategorias().contains("java"));
-        Assertions.assertEquals(1, postResponseDto.getNombreCategorias().size());
+        Assertions.assertEquals("titulo Actualizado", postResponse.getTitulo());
+        Assertions.assertEquals("descripción Actualizada", postResponse.getDescripcion());
+        Assertions.assertTrue(postResponse.getCategorias().contains(categoria));
+        Assertions.assertEquals(1, postResponse.getCategorias().size());
+    }
+
+    @Test
+    public void crearComentarioValido() {
+        ComentarioRepositoryPort comentarioRepositoryPort = Mockito.mock(ComentarioRepositoryPort.class);
+        PostRepositoryPort postRepositoryPort = Mockito.mock(PostRepositoryPort.class);
+        UsuarioRepositoryPort usuarioRepositoryPort = Mockito.mock(UsuarioRepositoryPort.class);
+
+        CrearComentarioService crearComentarioService = new CrearComentarioService(comentarioRepositoryPort, usuarioRepositoryPort,postRepositoryPort);
+
+        Usuario usuario = new Usuario(10L,"Usuario","mail@mail.com",1,"prueba");
+        Categoria categoria = new Categoria("java");
+        Set<Categoria> categorias = new HashSet<>();
+        categorias.add(categoria);
+
+        Post post = new Post("titulo","descripción",usuario,categorias);
+        post.setId(1L);
+
+        ComentarioRequestDto comentarioRequestDto = new ComentarioRequestDto();
+        comentarioRequestDto.setComentario("Muy bueno!!!");
+
+        Comentario comentario = new Comentario(10L,"Muy bueno!!!",usuario,post);
+
+        when(postRepositoryPort.findPostById(1L)).thenReturn(post);
+        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
+        when(postRepositoryPort.crearComentario(1L,comentarioRequestDto,usuario)).thenReturn(comentario);
+
+        Comentario comentarioResponse = crearComentarioService.crearComentario(1L,comentarioRequestDto,"mail@mail.com");
+
+        Assertions.assertEquals("Muy bueno!!!",comentarioResponse.getComentario());
+
+    }
+
+    @Test
+    public void obtenerComentarios() {
+        ComentarioRepositoryPort comentarioRepositoryPort = Mockito.mock(ComentarioRepositoryPort.class);
+        PostRepositoryPort postRepositoryPort = Mockito.mock(PostRepositoryPort.class);
+
+        ObtenerComentariosService obtenerComentariosService = new ObtenerComentariosService(postRepositoryPort);
+
+        Usuario usuario = new Usuario(10L,"Usuario","mail@mail.com",1,"prueba");
+        Categoria categoria = new Categoria("java");
+        Set<Categoria> categorias = new HashSet<>();
+        categorias.add(categoria);
+
+        Post post = new Post("titulo","descripción",usuario,categorias);
+        post.setId(1L);
+
+        Comentario comentario1 = new Comentario(10L,"Muy bueno!!!",usuario,post);
+
+        Comentario comentario2 = new Comentario(10L,"Excelente",usuario,post);
+
+        List<Comentario> comentarioResponseList = new ArrayList<>();
+        comentarioResponseList.add(comentario1);
+        comentarioResponseList.add(comentario2);
+
+        when(postRepositoryPort.findPostById(1L)).thenReturn(post);
+        when(postRepositoryPort.obtenerComentarios(1L)).thenReturn(comentarioResponseList);
+
+        List<Comentario> comentarioResponseListActual = obtenerComentariosService.obtenerComentarios(1L);
+
+        Assertions.assertFalse(comentarioResponseListActual.isEmpty());
+        Assertions.assertEquals("Muy bueno!!!",comentarioResponseListActual.get(0).getComentario());
+        Assertions.assertEquals("Excelente",comentarioResponseListActual.get(1).getComentario());
+
     }
 }

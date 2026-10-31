@@ -2,10 +2,14 @@ package com.cale.demo.infrastructure.adapter.out;
 
 import com.cale.demo.application.port.out.post.PostRepositoryPort;
 import com.cale.demo.domain.Categoria;
+import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.exepciones.RecursoNoEncontradoException;
+import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
 import com.cale.demo.infrastructure.persistence.entity.categoria.SpringDataCategoriaRepository;
+import com.cale.demo.infrastructure.persistence.entity.comentario.ComentarioJPAEntity;
+import com.cale.demo.infrastructure.persistence.entity.comentario.SpringDataComentarioRepository;
 import com.cale.demo.infrastructure.persistence.entity.post.PostJPAEntity;
 import com.cale.demo.infrastructure.persistence.entity.post.SpringDataPostRepository;
 import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuarioRepository;
@@ -16,7 +20,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -26,15 +32,18 @@ public class PostRepositoryAdapter implements PostRepositoryPort {
     private final SpringDataPostRepository postRepository;
     private final SpringDataUsuarioRepository usuarioRepository;
     private final SpringDataCategoriaRepository categoriaRepository;
+    private final SpringDataComentarioRepository comentarioRepository;
 
     public PostRepositoryAdapter(
             SpringDataPostRepository postRepository,
             SpringDataUsuarioRepository usuarioRepository,
-            SpringDataCategoriaRepository categoriaRepository) {
+            SpringDataCategoriaRepository categoriaRepository,
+            SpringDataComentarioRepository comentarioRepository) {
 
         this.postRepository = postRepository;
         this.usuarioRepository = usuarioRepository;
         this.categoriaRepository = categoriaRepository;
+        this.comentarioRepository = comentarioRepository;
     }
 
     @Override
@@ -116,9 +125,6 @@ public class PostRepositoryAdapter implements PostRepositoryPort {
 
     @Override
     public Post actualizarPost(Post post) {
-        System.out.println("HOLAAAAA");
-        System.out.println("Dentro del adapter: " + post);
-
         UsuarioJPAEntity usuarioJPAEntity = this.usuarioRepository.getReferenceById(post.getUsuario().getId());
         Set<CategoriaJPAEntity> categorias = this.postRepository.getReferenceById(post.getId()).getCategorias();
         PostJPAEntity postJPAEntity = new PostJPAEntity();
@@ -129,6 +135,69 @@ public class PostRepositoryAdapter implements PostRepositoryPort {
         postJPAEntity.setCategorias(categorias);
         return this.convertirPostJPAEntityAPost(postRepository.save(postJPAEntity),post.getUsuario(),
                 this.convertirCategoriasJPAEntityACategoria(categorias));
+    }
+
+    @Override
+    public Comentario crearComentario(Long id,ComentarioRequestDto comentarioRequestDto, Usuario usuario) {
+        PostJPAEntity postJPAEntity = this.postRepository.getReferenceById(id);
+
+        ComentarioJPAEntity comentarioJPAEntity = new ComentarioJPAEntity();
+        comentarioJPAEntity.setComentario(comentarioRequestDto.getComentario());
+        comentarioJPAEntity.setPost(postJPAEntity);
+        comentarioJPAEntity.setUsuario(postJPAEntity.getUsuario());
+
+        Set<CategoriaJPAEntity> categoriasJPAEntity = postJPAEntity.getCategorias();
+        Set<Categoria> categorias = new HashSet<Categoria>();
+        for (CategoriaJPAEntity categoriaJPAEntity : categoriasJPAEntity) {
+            Categoria categoria = new Categoria(categoriaJPAEntity.getNombre());
+            categorias.add(categoria);
+        }
+
+        comentarioJPAEntity = this.comentarioRepository.save(comentarioJPAEntity);
+        Post post = new Post(postJPAEntity.getTitulo(),postJPAEntity.getDescripcion(),
+                usuario,categorias);
+
+        return new Comentario(comentarioJPAEntity.getId(),comentarioJPAEntity.getComentario(),
+                usuario,post);
+    }
+
+    @Override
+    public List<Comentario> obtenerComentarios(Long id) {
+
+        if (!this.postRepository.existsById(id)) {
+            throw new RecursoNoEncontradoException("No existe post con el id: " + id);
+        }
+
+        PostJPAEntity postJPAEntity = this.postRepository.getReferenceById(id);
+        UsuarioJPAEntity usuarioJPAEntity = postJPAEntity.getUsuario();
+        Usuario usuario = new Usuario(usuarioJPAEntity.getId(),usuarioJPAEntity.getNombre(),
+                usuarioJPAEntity.getEmail(),usuarioJPAEntity.getPrioridad(),usuarioJPAEntity.getApellido());
+
+        Set<CategoriaJPAEntity> categoriasJPAEntity = postJPAEntity.getCategorias();
+        Set<Categoria> categorias = new HashSet<Categoria>();
+        for (CategoriaJPAEntity categoriaJPAEntity : categoriasJPAEntity) {
+            Categoria categoria = new Categoria(categoriaJPAEntity.getNombre());
+            categorias.add(categoria);
+        }
+        Post post = new Post(postJPAEntity.getTitulo(),postJPAEntity.getDescripcion(),
+                usuario,categorias);
+
+
+        List<ComentarioJPAEntity> comentarioJPAEntityList = this.comentarioRepository.findByPostId(id);
+
+        List<Comentario> comentarioList = new ArrayList<>();
+
+        for (ComentarioJPAEntity comentarioJPAEntity: comentarioJPAEntityList){
+            UsuarioJPAEntity userJPAEntity = postJPAEntity.getUsuario();
+            Usuario user = new Usuario(userJPAEntity.getId(),userJPAEntity.getNombre(),userJPAEntity.getEmail(),
+                    userJPAEntity.getPrioridad(),userJPAEntity.getApellido());
+
+            Comentario comentario = new Comentario(comentarioJPAEntity.getId(),
+                    comentarioJPAEntity.getComentario(),user,post);
+            comentarioList.add(comentario);
+        }
+
+        return comentarioList;
     }
 
     private Usuario convertirUsuarioJPAEntityAUsuario(UsuarioJPAEntity usuarioJPAEntity) {
