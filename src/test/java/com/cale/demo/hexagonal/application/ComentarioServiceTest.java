@@ -3,15 +3,18 @@ package com.cale.demo.hexagonal.application;
 import com.cale.demo.application.port.out.comentario.ComentarioRepositoryPort;
 import com.cale.demo.application.port.out.post.PostRepositoryPort;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
+import com.cale.demo.application.service.comentario.ActualizarComentarioService;
 import com.cale.demo.application.service.comentario.EliminarComentarioService;
-import com.cale.demo.domain.Post;
-import com.cale.demo.domain.Rol;
-import com.cale.demo.domain.Usuario;
+import com.cale.demo.domain.*;
 import com.cale.demo.exepciones.NoAutorizadoException;
+import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
 import com.cale.demo.infrastructure.persistence.entity.comentario.SpringDataComentarioRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+
+import java.util.HashSet;
+import java.util.Set;
 
 import static org.mockito.Mockito.*;
 
@@ -76,6 +79,102 @@ public class ComentarioServiceTest {
 
         Assertions.assertDoesNotThrow( ()-> eliminarComentarioService.eliminarComentario(1L,"admin@mail.com"));
         verify(comentarioRepositoryPort).eliminarComentario(1L);
+
+    }
+
+    @Test
+    public void usuarioPuedeEditarComentarioPropio() {
+        ComentarioRepositoryPort comentarioRepositoryPort = Mockito.mock(ComentarioRepositoryPort.class);
+        UsuarioRepositoryPort usuarioRepositoryPort = Mockito.mock(UsuarioRepositoryPort.class);
+        SpringDataComentarioRepository springDataComentarioRepositoryPort = Mockito.mock(SpringDataComentarioRepository.class);
+
+        ActualizarComentarioService actualizarComentarioService = new ActualizarComentarioService(comentarioRepositoryPort,usuarioRepositoryPort);
+
+        Usuario usuario = new Usuario(10L,"Usuario","mail@mail.com",1,"prueba");
+        ComentarioRequestDto comentarioRequestDto = new ComentarioRequestDto();
+        comentarioRequestDto.setComentario("Comentario Actualizado");
+
+        Categoria categoria = new Categoria("java");
+
+        Set<Categoria> categorias = new HashSet<>();
+        categorias.add(categoria);
+
+        Post post = new Post("titulo","descripción",usuario,categorias);
+        Comentario comentario = new Comentario(1L,"Comentario Actualizado",usuario,post);
+
+        when(springDataComentarioRepositoryPort.existsById(Mockito.anyLong()) ).thenReturn(true);
+        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
+        when(comentarioRepositoryPort.obtenerUsuario(1L)).thenReturn(usuario);
+        when(comentarioRepositoryPort.editarComentario(comentarioRequestDto,1L)).thenReturn(comentario);
+
+        Comentario comentarioActual = actualizarComentarioService.editarComentario(1L,comentarioRequestDto,"mail@mail.com");
+        verify(comentarioRepositoryPort).editarComentario(comentarioRequestDto,1L);
+
+        Assertions.assertEquals("Comentario Actualizado",comentarioActual.getComentario());
+        Assertions.assertEquals(usuario,comentarioActual.getUsuario());
+
+    }
+
+    @Test
+    public void usuarioNoPuedeEditarComentarioAjeno() {
+        ComentarioRepositoryPort comentarioRepositoryPort = Mockito.mock(ComentarioRepositoryPort.class);
+        UsuarioRepositoryPort usuarioRepositoryPort = Mockito.mock(UsuarioRepositoryPort.class);
+        SpringDataComentarioRepository springDataComentarioRepositoryPort = Mockito.mock(SpringDataComentarioRepository.class);
+
+        ActualizarComentarioService actualizarComentarioService = new ActualizarComentarioService(comentarioRepositoryPort,usuarioRepositoryPort);
+
+        Usuario usuario = new Usuario(10L,"Usuario","mail@mail.com",1,"prueba");
+        Usuario usuarioAjeno = new Usuario(20L,"Ajeno","AJENO@mail.com",1,"otro");
+
+        ComentarioRequestDto comentarioRequestDto = new ComentarioRequestDto();
+        comentarioRequestDto.setComentario("Comentario Actualizado");
+
+
+        when(springDataComentarioRepositoryPort.existsById(Mockito.anyLong()) ).thenReturn(true);
+        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuario("AJENO@mail.com")).thenReturn(usuarioAjeno);
+        when(comentarioRepositoryPort.obtenerUsuario(1L)).thenReturn(usuario);
+
+        verify(comentarioRepositoryPort,never()).editarComentario(comentarioRequestDto,1L);
+
+        Assertions.assertThrows(NoAutorizadoException.class, () -> actualizarComentarioService.editarComentario(1L,comentarioRequestDto,
+                "AJENO@mail.com"));
+
+    }
+
+    @Test
+    public void usuarioAdminPuedeEditarComentarioAjeno() {
+        ComentarioRepositoryPort comentarioRepositoryPort = Mockito.mock(ComentarioRepositoryPort.class);
+        UsuarioRepositoryPort usuarioRepositoryPort = Mockito.mock(UsuarioRepositoryPort.class);
+        SpringDataComentarioRepository springDataComentarioRepositoryPort = Mockito.mock(SpringDataComentarioRepository.class);
+
+        ActualizarComentarioService actualizarComentarioService = new ActualizarComentarioService(comentarioRepositoryPort,usuarioRepositoryPort);
+
+        Usuario usuario = new Usuario(10L,"Usuario","mail@mail.com",1,"prueba");
+        Usuario usuarioAdmin = new Usuario(10L,"Admin","ADMIN@mail.com",1,"prueba");
+        usuarioAdmin.setRol(Rol.ADMIN);
+        ComentarioRequestDto comentarioRequestDto = new ComentarioRequestDto();
+        comentarioRequestDto.setComentario("Comentario Actualizado");
+
+        Categoria categoria = new Categoria("java");
+
+        Set<Categoria> categorias = new HashSet<>();
+        categorias.add(categoria);
+
+        Post post = new Post("titulo","descripción",usuario,categorias);
+        Comentario comentario = new Comentario(1L,"Comentario Actualizado",usuario,post);
+
+        when(springDataComentarioRepositoryPort.existsById(Mockito.anyLong()) ).thenReturn(true);
+        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuario("ADMIN@mail.com")).thenReturn(usuarioAdmin);
+        when(comentarioRepositoryPort.obtenerUsuario(1L)).thenReturn(usuario);
+        when(comentarioRepositoryPort.editarComentario(comentarioRequestDto,1L)).thenReturn(comentario);
+
+        Comentario comentarioActual = actualizarComentarioService.editarComentario(1L,comentarioRequestDto,"ADMIN@mail.com");
+        verify(comentarioRepositoryPort).editarComentario(comentarioRequestDto,1L);
+
+        Assertions.assertEquals("Comentario Actualizado",comentarioActual.getComentario());
+        Assertions.assertEquals(usuario,comentarioActual.getUsuario());
 
     }
 

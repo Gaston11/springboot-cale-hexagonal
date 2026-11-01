@@ -1,12 +1,19 @@
 package com.cale.demo.infrastructure.adapter.out;
 
 import com.cale.demo.application.port.out.comentario.ComentarioRepositoryPort;
+import com.cale.demo.domain.Categoria;
 import com.cale.demo.domain.Comentario;
+import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.exepciones.RecursoNoEncontradoException;
+import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
+import com.cale.demo.infrastructure.persistence.entity.categoria.CategoriaJPAEntity;
+import com.cale.demo.infrastructure.persistence.entity.comentario.ComentarioJPAEntity;
 import com.cale.demo.infrastructure.persistence.entity.comentario.SpringDataComentarioRepository;
+import com.cale.demo.infrastructure.persistence.entity.post.PostJPAEntity;
 import com.cale.demo.infrastructure.persistence.entity.post.SpringDataPostRepository;
 import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuarioRepository;
+import com.cale.demo.infrastructure.persistence.entity.usuario.UsuarioJPAEntity;
 
 import java.util.*;
 
@@ -34,13 +41,53 @@ public class ComentarioRepositoryAdapter implements ComentarioRepositoryPort {
     }
 
     @Override
-    public Comentario editarComentario(Comentario comentario, Long id) {
-        return null;
+    public Comentario editarComentario(ComentarioRequestDto comentarioRequestDto, Long id) {
+        if (!this.comentarioRepositoryPort.existsById(id)) {
+            throw new RecursoNoEncontradoException("No existe comentario con el id: " + id);
+        }
+
+        Optional<ComentarioJPAEntity> comentarioJPAEntity = this.comentarioRepositoryPort.findById(id);
+        ComentarioJPAEntity comentarioJPAEntityEditado = comentarioJPAEntity.get();
+        comentarioJPAEntityEditado.setComentario(comentarioRequestDto.getComentario());
+
+        comentarioJPAEntityEditado = this.comentarioRepositoryPort.save(comentarioJPAEntityEditado);
+        UsuarioJPAEntity usuarioJPAEntity = this.usuarioRepositoryPort.getReferenceById(comentarioJPAEntityEditado.getUsuario().getId());
+
+        Usuario usuario = new Usuario(usuarioJPAEntity.getId(),usuarioJPAEntity.getNombre(),
+                usuarioJPAEntity.getEmail(),usuarioJPAEntity.getPrioridad(),usuarioJPAEntity.getApellido());
+
+        PostJPAEntity postJPAEntity =  this.postRepositoryPort.getReferenceById(comentarioJPAEntityEditado.getPost().getId());
+        UsuarioJPAEntity usuarioJPAEntityPost = postJPAEntity.getUsuario();
+        Usuario usuarioPost = new Usuario(usuarioJPAEntityPost.getId(),usuarioJPAEntityPost.getNombre(),
+                usuarioJPAEntityPost.getEmail(),usuarioJPAEntityPost.getPrioridad(),usuarioJPAEntityPost.getApellido());
+
+        Set<CategoriaJPAEntity> categoriasJPAEntity = postJPAEntity.getCategorias();
+
+        Set<Categoria> categorias =  new HashSet<>();
+        for (CategoriaJPAEntity entity : categoriasJPAEntity) {
+            categorias.add(new Categoria(entity.getNombre()));
+        }
+
+        Post post = new Post(postJPAEntity.getTitulo(),postJPAEntity.getDescripcion(),
+                usuarioPost,categorias);
+
+        return new Comentario(comentarioJPAEntityEditado.getId(),comentarioJPAEntityEditado.getComentario(),
+                usuario,post);
     }
 
     @Override
     public Usuario obtenerUsuario(long id) {
-        return null;
+        if (!this.comentarioRepositoryPort.existsById(id)) {
+            throw new RecursoNoEncontradoException("No existe comentario con el id: " + id);
+        }
+
+        Optional<ComentarioJPAEntity> comentarioJPAEntity = this.comentarioRepositoryPort.findById(id);
+
+        UsuarioJPAEntity usuarioJPAEntity = comentarioJPAEntity.get().getUsuario();
+        Usuario usuario = new Usuario(usuarioJPAEntity.getId(),usuarioJPAEntity.getNombre(),
+                usuarioJPAEntity.getEmail(),usuarioJPAEntity.getPrioridad(),usuarioJPAEntity.getApellido());
+
+        return usuario;
     }
 
 }

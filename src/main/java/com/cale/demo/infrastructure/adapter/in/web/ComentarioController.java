@@ -1,6 +1,8 @@
 package com.cale.demo.infrastructure.adapter.in.web;
 
+import com.cale.demo.application.port.in.comentario.ActualizarComentarioUseCase;
 import com.cale.demo.application.port.in.comentario.EliminarComentarioUseCase;
+import com.cale.demo.domain.Comentario;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.ComentarioResponseDto;
 import com.cale.demo.exepciones.ErrorResponse;
@@ -28,9 +30,11 @@ import org.springframework.web.bind.annotation.*;
 public class ComentarioController {
 
     final EliminarComentarioUseCase eliminarComentarioUseCase;
+    final ActualizarComentarioUseCase actualizarComentarioUseCase;
 
-    public ComentarioController(EliminarComentarioUseCase eliminarComentarioUseCase) {
+    public ComentarioController(EliminarComentarioUseCase eliminarComentarioUseCase, ActualizarComentarioUseCase actualizarComentarioUseCase) {
         this.eliminarComentarioUseCase = eliminarComentarioUseCase;
+        this.actualizarComentarioUseCase = actualizarComentarioUseCase;
     }
 
 
@@ -59,8 +63,6 @@ public class ComentarioController {
         this.eliminarComentarioUseCase.eliminarComentario(id,email);
     }
 
-    /*
-
     @Operation(
             summary = "Editar comentario",
             description = "Edita el comentario con parametros indicados"
@@ -79,9 +81,13 @@ public class ComentarioController {
     })
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public ComentarioResponseDto editarComentario(@PathVariable long id, @Valid @RequestBody ComentarioRequestDto comentarioRequestDto) {
-        return this.comentarioService.editarComentario(id,comentarioRequestDto);
-    }
+    public ComentarioResponseDto editarComentario(@PathVariable long id, @Valid @RequestBody ComentarioRequestDto comentarioRequestDto, Authentication authentication) {
+        String email = authentication.getName();
+        Comentario comentario = this.actualizarComentarioUseCase.editarComentario(id,comentarioRequestDto,email);
 
-     */
+        ComentarioResponseDto comentarioResponseDto = new ComentarioResponseDto();
+        comentarioResponseDto.setId(comentario.getId());
+        comentarioResponseDto.setComentario(comentario.getComentario());
+        return comentarioResponseDto;
+    }
 }
