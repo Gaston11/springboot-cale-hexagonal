@@ -21,7 +21,7 @@ public class EliminarPostService implements EliminarPostUseCase {
 
     @Override
     public void eliminarPost(Long id, String email) {
-        Usuario usuario = this.usuarioRepositoryPort.obtenerUsuario(email);
+        Usuario usuario = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
         Post post = this.postRepositoryPort.findPostById(id);
         if (!post.getUsuario().getId().equals(usuario.getId()) &&
             usuario.getRol() != Rol.ADMIN) {

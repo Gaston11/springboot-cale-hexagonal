@@ -21,7 +21,7 @@ public class ActualizarComentarioService implements ActualizarComentarioUseCase 
 
     @Override
     public Comentario editarComentario(long id, ComentarioRequestDto comentarioRequestDto, String email) {
-        Usuario usuarioActual = usuarioRepositoryPort.obtenerUsuario(email);
+        Usuario usuarioActual = usuarioRepositoryPort.obtenerUsuarioPorMail(email);
         Usuario usuarioDeComentario = comentarioRepositoryPort.obtenerUsuario(id);
 
         if (!usuarioActual.getId().equals(usuarioDeComentario.getId()) &&

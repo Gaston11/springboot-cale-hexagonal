@@ -67,9 +67,6 @@ public class PostController {
         this.obtenerComentariosUseCase = obtenerComentariosUseCase;
     }
 
-    @Autowired
-    private PostService postService;
-
     @Operation(
             summary = "Obtener posts",
             description = "Devuelve los posts de forma paginada y permite filtrar por título o usuario."

@@ -31,7 +31,7 @@ public class CrearPostService extends ToolsPost implements CrearPostUseCase {
     public Post createPost(PostRequestDto postRequestDto, String email) {
         String titulo = postRequestDto.getTitulo();
         String descripcion = postRequestDto.getDescripcion();
-        Usuario usuario = this.usuarioRepositoryPort.obtenerUsuario(email);
+        Usuario usuario = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
         Set<Long> categoriasId = postRequestDto.getCategoriaIds();
         Set<Categoria> categorias = new HashSet<Categoria>();
         categoriasId.forEach(categoriaId -> {

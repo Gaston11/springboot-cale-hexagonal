@@ -24,7 +24,7 @@ public class CrearComentarioService implements CrearComentarioUseCase {
 
     @Override
     public Comentario crearComentario(Long id, ComentarioRequestDto comentarioRequestDto, String email) {
-        Usuario usuario = this.usuarioRepositoryPort.obtenerUsuario(email);
+        Usuario usuario = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
 
         return this.postRepositoryPort.crearComentario(id, comentarioRequestDto, usuario);
     }

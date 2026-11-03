@@ -10,8 +10,6 @@ import com.cale.demo.exepciones.NoAutorizadoException;
 import com.cale.demo.exepciones.RecursoNoEncontradoException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.PostResponseDto;
 import com.cale.demo.infrastructure.adapter.out.PostRepositoryAdapter;
 import com.cale.demo.infrastructure.persistence.entity.categoria.SpringDataCategoriaRepository;
 import com.cale.demo.infrastructure.persistence.entity.comentario.SpringDataComentarioRepository;
@@ -56,7 +54,7 @@ public class PostServiceTest {
         post.setId(9L);
 
         when(categoriaRepositoryPort.buscarPorId(1L)).thenReturn(Optional.of(categoria));
-        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(usuario);
         when(postRepositoryPort.createPost(Mockito.any(Post.class))).thenReturn(post);
 
         Post postResponse = postService.createPost(postRequestDto,"mail@mail.com");
@@ -232,7 +230,7 @@ public class PostServiceTest {
         Post post = new Post("titulo","descripción",usuario,categorias);
         post.setId(1L);
 
-        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(usuario);
         when(postRepositoryPort.findPostById(1L)).thenReturn(post);
 
         postService.eliminarPost(1L,"mail@mail.com");
@@ -258,8 +256,8 @@ public class PostServiceTest {
 
         Usuario usuarioOtro = new Usuario(20L,"UsuarioOtro","otro@mail.com",1,"otro");
 
-        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
-        when(usuarioRepositoryPort.obtenerUsuario("OTRO@mail.com")).thenReturn(usuarioOtro);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("OTRO@mail.com")).thenReturn(usuarioOtro);
         when(postRepositoryPort.findPostById(1L)).thenReturn(post);
 
 
@@ -289,8 +287,8 @@ public class PostServiceTest {
         Usuario usuarioAdmin = new Usuario(20L,"admin","admin@mail.com",1,"admin");
         usuarioAdmin.setRol(Rol.ADMIN);
 
-        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
-        when(usuarioRepositoryPort.obtenerUsuario("admin@mail.com")).thenReturn(usuarioAdmin);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("admin@mail.com")).thenReturn(usuarioAdmin);
         when(postRepositoryPort.findPostById(1L)).thenReturn(post);
 
         postService.eliminarPost(1L,"admin@mail.com");
@@ -330,7 +328,7 @@ public class PostServiceTest {
 
         when(postRepositoryPort.findPostById(1L)).thenReturn(post);
         when(postRepositoryPort.actualizarPost(post)).thenReturn(postActualizado);
-        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(usuario);
         when(categoriaRepositoryPort.buscarPorId(1L)).thenReturn(Optional.of(categoria));
         when(categoriaRepositoryPort.buscarPorId(2L)).thenReturn(Optional.of(categoria2));
 
@@ -371,8 +369,8 @@ public class PostServiceTest {
         postRequestDto.setCategoriaIds(categoriasActualizada);
 
         when(postRepositoryPort.findPostById(1L)).thenReturn(post);
-        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
-        when(usuarioRepositoryPort.obtenerUsuario("ajeno@mail.com")).thenReturn(usuarioAjeno);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("ajeno@mail.com")).thenReturn(usuarioAjeno);
         when(categoriaRepositoryPort.buscarPorId(1L)).thenReturn(Optional.of(categoria));
         when(categoriaRepositoryPort.buscarPorId(2L)).thenReturn(Optional.of(categoria2));
 
@@ -414,8 +412,8 @@ public class PostServiceTest {
 
         when(postRepositoryPort.findPostById(1L)).thenReturn(post);
         when(postRepositoryPort.actualizarPost(post)).thenReturn(postActualizado);
-        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
-        when(usuarioRepositoryPort.obtenerUsuario("ajeno@mail.com")).thenReturn(usuarioAjeno);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("ajeno@mail.com")).thenReturn(usuarioAjeno);
         when(categoriaRepositoryPort.buscarPorId(1L)).thenReturn(Optional.of(categoria));
         when(categoriaRepositoryPort.buscarPorId(2L)).thenReturn(Optional.of(categoria2));
 
@@ -449,7 +447,7 @@ public class PostServiceTest {
         Comentario comentario = new Comentario(10L,"Muy bueno!!!",usuario,post);
 
         when(postRepositoryPort.findPostById(1L)).thenReturn(post);
-        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(usuario);
         when(postRepositoryPort.crearComentario(1L,comentarioRequestDto,usuario)).thenReturn(comentario);
 
         Comentario comentarioResponse = crearComentarioService.crearComentario(1L,comentarioRequestDto,"mail@mail.com");

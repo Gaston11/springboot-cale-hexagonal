@@ -20,7 +20,7 @@ public class EliminarComentarioService implements EliminarComentarioUseCase {
 
     @Override
     public void eliminarComentario(long id, String email) {
-        Usuario usuarioActual = this.usuarioRepositoryPort.obtenerUsuario(email);
+        Usuario usuarioActual = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
         Usuario usuarioDelComentario = this.comentarioRepositoryPort.obtenerUsuario(id);
 
         if (usuarioActual.getId() != usuarioDelComentario.getId() &&

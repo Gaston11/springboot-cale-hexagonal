@@ -1,7 +1,6 @@
 package com.cale.demo.hexagonal.application;
 
 import com.cale.demo.application.port.out.comentario.ComentarioRepositoryPort;
-import com.cale.demo.application.port.out.post.PostRepositoryPort;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.application.service.comentario.ActualizarComentarioService;
 import com.cale.demo.application.service.comentario.EliminarComentarioService;
@@ -31,7 +30,7 @@ public class ComentarioServiceTest {
         Usuario usuario = new Usuario(10L,"Usuario","mail@mail.com",1,"prueba");
 
         when(springDataComentarioRepositoryPort.existsById(Mockito.anyLong()) ).thenReturn(true);
-        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(usuario);
         when(comentarioRepositoryPort.obtenerUsuario(1L)).thenReturn(usuario);
 
         Assertions.assertDoesNotThrow( ()-> eliminarComentarioService.eliminarComentario(1L,"mail@mail.com"));
@@ -51,9 +50,9 @@ public class ComentarioServiceTest {
         Usuario usuarioAjeno = new Usuario(11L,"Otro","NUEVO@mail.com",1,"nuevo");
 
         when(springDataComentarioRepositoryPort.existsById(Mockito.anyLong()) ).thenReturn(true);
-        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(usuario);
         when(comentarioRepositoryPort.obtenerUsuario(1L)).thenReturn(usuario);
-        when(usuarioRepositoryPort.obtenerUsuario("NUEVO@mail.com")).thenReturn(usuarioAjeno);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("NUEVO@mail.com")).thenReturn(usuarioAjeno);
 
         Assertions.assertThrows( NoAutorizadoException.class, ()-> eliminarComentarioService.eliminarComentario(1L,"NUEVO@mail.com"));
         verify(comentarioRepositoryPort,never()).eliminarComentario(1L);
@@ -73,9 +72,9 @@ public class ComentarioServiceTest {
         usuarioAdmin.setRol(Rol.ADMIN);
 
         when(springDataComentarioRepositoryPort.existsById(Mockito.anyLong()) ).thenReturn(true);
-        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(usuario);
         when(comentarioRepositoryPort.obtenerUsuario(1L)).thenReturn(usuario);
-        when(usuarioRepositoryPort.obtenerUsuario("admin@mail.com")).thenReturn(usuarioAdmin);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("admin@mail.com")).thenReturn(usuarioAdmin);
 
         Assertions.assertDoesNotThrow( ()-> eliminarComentarioService.eliminarComentario(1L,"admin@mail.com"));
         verify(comentarioRepositoryPort).eliminarComentario(1L);
@@ -103,7 +102,7 @@ public class ComentarioServiceTest {
         Comentario comentario = new Comentario(1L,"Comentario Actualizado",usuario,post);
 
         when(springDataComentarioRepositoryPort.existsById(Mockito.anyLong()) ).thenReturn(true);
-        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(usuario);
         when(comentarioRepositoryPort.obtenerUsuario(1L)).thenReturn(usuario);
         when(comentarioRepositoryPort.editarComentario(comentarioRequestDto,1L)).thenReturn(comentario);
 
@@ -131,8 +130,8 @@ public class ComentarioServiceTest {
 
 
         when(springDataComentarioRepositoryPort.existsById(Mockito.anyLong()) ).thenReturn(true);
-        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
-        when(usuarioRepositoryPort.obtenerUsuario("AJENO@mail.com")).thenReturn(usuarioAjeno);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("AJENO@mail.com")).thenReturn(usuarioAjeno);
         when(comentarioRepositoryPort.obtenerUsuario(1L)).thenReturn(usuario);
 
         verify(comentarioRepositoryPort,never()).editarComentario(comentarioRequestDto,1L);
@@ -165,8 +164,8 @@ public class ComentarioServiceTest {
         Comentario comentario = new Comentario(1L,"Comentario Actualizado",usuario,post);
 
         when(springDataComentarioRepositoryPort.existsById(Mockito.anyLong()) ).thenReturn(true);
-        when(usuarioRepositoryPort.obtenerUsuario("mail@mail.com")).thenReturn(usuario);
-        when(usuarioRepositoryPort.obtenerUsuario("ADMIN@mail.com")).thenReturn(usuarioAdmin);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("ADMIN@mail.com")).thenReturn(usuarioAdmin);
         when(comentarioRepositoryPort.obtenerUsuario(1L)).thenReturn(usuario);
         when(comentarioRepositoryPort.editarComentario(comentarioRequestDto,1L)).thenReturn(comentario);
 

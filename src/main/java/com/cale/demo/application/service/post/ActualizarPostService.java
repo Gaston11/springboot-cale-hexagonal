@@ -10,7 +10,6 @@ import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.exepciones.NoAutorizadoException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.PostResponseDto;
 
 import java.util.HashSet;
 import java.util.Optional;
@@ -32,7 +31,7 @@ public class ActualizarPostService extends ToolsPost implements ActualizarPostUs
     @Override
     public Post actualizarPost(PostRequestDto postRequestDto, Long id, String email) {
         Post post = this.postRepositoryPort.findPostById(id);
-        Usuario usuarioActual = this.usuarioRepositoryPort.obtenerUsuario(email);
+        Usuario usuarioActual = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
 
         if (!post.getUsuario().getId().equals(usuarioActual.getId()) &&
             (usuarioActual.getRol() != Rol.ADMIN)) {

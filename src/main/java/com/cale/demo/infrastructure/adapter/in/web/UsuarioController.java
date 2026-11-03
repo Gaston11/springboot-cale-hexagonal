@@ -1,5 +1,8 @@
 package com.cale.demo.infrastructure.adapter.in.web;
 
+import com.cale.demo.application.port.in.usuario.ObtenerUsuarioUseCase;
+import com.cale.demo.application.port.in.usuario.ObtenerUsuariosUseCase;
+import com.cale.demo.domain.Usuario;
 import com.cale.demo.exepciones.ErrorResponse;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PrioridadRequest;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
@@ -17,6 +20,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -27,9 +31,14 @@ import java.util.List;
 )
 @SecurityRequirement(name = "bearerAuth")
 public class UsuarioController {
-    /*
-    @Autowired //para no crear la instancia nueva
-    UsuarioService usuarioService;
+
+    final ObtenerUsuariosUseCase obtenerUsuariosUseCase;
+    final ObtenerUsuarioUseCase obtenerUsuarioUseCase;
+
+    public UsuarioController(ObtenerUsuariosUseCase obtenerUsuariosUseCase, ObtenerUsuarioUseCase obtenerUsuarioUseCase) {
+        this.obtenerUsuariosUseCase = obtenerUsuariosUseCase;
+        this.obtenerUsuarioUseCase = obtenerUsuarioUseCase;
+    }
 
     @Operation(
             summary = "Obtener usuarios",
@@ -44,7 +53,18 @@ public class UsuarioController {
     })
     @GetMapping
     public PageResponse<UsuarioResponseDto> obtenerUsuarios(Pageable pageable) {
-        return usuarioService.obtenerUsuarios(pageable);
+        PageResponse<Usuario> usuarios = this.obtenerUsuariosUseCase.obtenerUsuarios(pageable);
+        PageResponse<UsuarioResponseDto> response = new PageResponse<>();
+
+        List<UsuarioResponseDto> usuarioResponseDtos = new ArrayList<>();
+        for (Usuario usuario : usuarios.getContenido()){
+            UsuarioResponseDto usuarioResponseDto = new UsuarioResponseDto();
+            usuarioResponseDto.setId(usuario.getId());
+            usuarioResponseDto.setNombre(usuario.getNombre());
+            usuarioResponseDtos.add(usuarioResponseDto);
+        }
+        response.setContenido(usuarioResponseDtos);
+        return response;
     }
 
     @Operation(
@@ -65,8 +85,15 @@ public class UsuarioController {
     })
     @GetMapping(path = "/{id}")
     public UsuarioResponseDto obtenerUsuarioPorId(@PathVariable("id") Long id){
-        return usuarioService.obtenerPorId(id);
+        Usuario usuario = this.obtenerUsuarioUseCase.obtenerPorId(id);
+        UsuarioResponseDto usuarioResponseDto = new UsuarioResponseDto();
+        usuarioResponseDto.setId(usuario.getId());
+        usuarioResponseDto.setNombre(usuario.getNombre());
+
+        return usuarioResponseDto;
     }
+
+    /*
 
     @Operation(
             summary = "Obtener usuarios por prioridad",
