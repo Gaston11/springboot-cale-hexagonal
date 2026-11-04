@@ -1,5 +1,7 @@
 package com.cale.demo.infrastructure.adapter.in.web;
 
+import com.cale.demo.application.port.in.usuario.EliminarUsuarioUseCase;
+import com.cale.demo.application.port.in.usuario.ObtenerUsuarioPorPrioridadUseCase;
 import com.cale.demo.application.port.in.usuario.ObtenerUsuarioUseCase;
 import com.cale.demo.application.port.in.usuario.ObtenerUsuariosUseCase;
 import com.cale.demo.domain.Usuario;
@@ -18,6 +20,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -34,10 +37,17 @@ public class UsuarioController {
 
     final ObtenerUsuariosUseCase obtenerUsuariosUseCase;
     final ObtenerUsuarioUseCase obtenerUsuarioUseCase;
+    final ObtenerUsuarioPorPrioridadUseCase obtenerUsuarioPorPrioridadUseCase;
+    final EliminarUsuarioUseCase eliminarUsuarioUseCase;
 
-    public UsuarioController(ObtenerUsuariosUseCase obtenerUsuariosUseCase, ObtenerUsuarioUseCase obtenerUsuarioUseCase) {
+    public UsuarioController(ObtenerUsuariosUseCase obtenerUsuariosUseCase, ObtenerUsuarioUseCase obtenerUsuarioUseCase,
+                             ObtenerUsuarioPorPrioridadUseCase obtenerUsuarioPorPrioridadUseCase,
+                             EliminarUsuarioUseCase eliminarUsuarioUseCase) {
         this.obtenerUsuariosUseCase = obtenerUsuariosUseCase;
         this.obtenerUsuarioUseCase = obtenerUsuarioUseCase;
+        this.obtenerUsuarioPorPrioridadUseCase = obtenerUsuarioPorPrioridadUseCase;
+        this.eliminarUsuarioUseCase = eliminarUsuarioUseCase;
+
     }
 
     @Operation(
@@ -93,8 +103,6 @@ public class UsuarioController {
         return usuarioResponseDto;
     }
 
-    /*
-
     @Operation(
             summary = "Obtener usuarios por prioridad",
             description = "Devuelve los usuarios encontrados por prioridad."
@@ -114,7 +122,15 @@ public class UsuarioController {
 
     @GetMapping(path = "/query")
     public List<UsuarioResponseDto> obtenerUsuarioPorPrioridad(@RequestParam("prioridad") Integer prioridad){
-        return usuarioService.obtenerUsuariosPorPrioridad(prioridad);
+        List<Usuario> usuarios = this.obtenerUsuarioPorPrioridadUseCase.obtenerUsuariosPorPrioridad(prioridad);
+        List<UsuarioResponseDto> usuarioResponseDtos = new ArrayList<>();
+        for (Usuario usuario : usuarios){
+            UsuarioResponseDto usuarioResponseDto = new UsuarioResponseDto();
+            usuarioResponseDto.setId(usuario.getId());
+            usuarioResponseDto.setNombre(usuario.getNombre());
+            usuarioResponseDtos.add(usuarioResponseDto);
+        }
+        return usuarioResponseDtos;
     }
 
     @Operation(
@@ -134,15 +150,17 @@ public class UsuarioController {
     })
     @DeleteMapping(path = "/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void eliminarUsuarioPorId(@PathVariable("id") Long id){
-        usuarioService.eliminarUsuario(id);
+    public void eliminarUsuarioPorId(@PathVariable("id") Long id, Authentication authentication){
+        String email = authentication.getName();
+        this.eliminarUsuarioUseCase.eliminarUsuario(id,email);
     }
+
+    /*
 
     @PatchMapping(path = "/{id}/prioridad")
     public UsuarioResponseDto updatePrioridadDeUsuarioPorId(@PathVariable("id") Long id, @RequestBody PrioridadRequest prioridad){
         return this.usuarioService.actualizarPrioridad(id,prioridad);
     }
-
 
      */
 }

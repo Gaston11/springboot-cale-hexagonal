@@ -1,7 +1,9 @@
 package com.cale.demo.infrastructure.adapter.out;
 
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
+import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
+import com.cale.demo.exepciones.NoAutorizadoException;
 import com.cale.demo.exepciones.RecursoNoEncontradoException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
 import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuarioRepository;
@@ -61,5 +63,28 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
 
         usuariosPage.setContenido(usuarios);
         return usuariosPage;
+    }
+
+    @Override
+    public List<Usuario> obtenerUsuariosPorPrioridad(Integer prioridad) {
+        List<UsuarioJPAEntity> usuarioJPAEntityList = this.usuarioRepository.findByPrioridad(prioridad);
+
+        List<Usuario> usuarios = new ArrayList<>();
+        for (UsuarioJPAEntity entity : usuarioJPAEntityList) {
+            Usuario usuario = new Usuario(entity.getId(),entity.getNombre(),
+                    entity.getEmail(),entity.getPrioridad(),entity.getApellido());
+            usuarios.add(usuario);
+        }
+        return usuarios;
+    }
+
+    @Override
+    public void eliminarUsuario(Long id) {
+
+        if (!this.usuarioRepository.existsById(id)) {
+            throw new RecursoNoEncontradoException("Usuario no encontrado con el id: " + id);
+        }
+
+        this.usuarioRepository.deleteById(id);
     }
 }
