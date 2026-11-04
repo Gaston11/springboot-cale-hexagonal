@@ -1,14 +1,14 @@
 package com.cale.demo.hexagonal.application;
 
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
-import com.cale.demo.application.service.usuario.EliminarUsuarioService;
-import com.cale.demo.application.service.usuario.ObtenerUsuarioService;
-import com.cale.demo.application.service.usuario.ObtenerUsuariosPorPrioridadService;
-import com.cale.demo.application.service.usuario.ObtenerUsuariosService;
+import com.cale.demo.application.service.usuario.*;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
+import com.cale.demo.exepciones.NoAutorizadoException;
 import com.cale.demo.exepciones.RecursoNoEncontradoException;
+import com.cale.demo.infrastructure.adapter.in.web.dto.request.PrioridadRequest;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
+import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseDto;
 import com.cale.demo.infrastructure.adapter.out.UsuarioRepositoryAdapter;
 import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuarioRepository;
 import com.cale.demo.infrastructure.persistence.entity.usuario.UsuarioJPAEntity;
@@ -176,6 +176,53 @@ public class UsuarioServiceTest {
         );
 
         verify(repository, never()).deleteById(1L);
+    }
+
+    @Test
+    public void adminPuedeActualizarPrioridadCorrectamente() {
+        UsuarioRepositoryPort port = Mockito.mock(UsuarioRepositoryPort.class);
+        ActualizarPrioridadService actualizarPrioridadService = new ActualizarPrioridadService(port);
+
+        String email = "admin@admin.com";
+        Usuario usuarioAdmin = new Usuario(10L,"admin",email,1,"apellido");
+        usuarioAdmin.setRol(Rol.ADMIN);
+
+        Usuario usuario = new Usuario(1L,"nombre","otro@mail.com",1,"otro");
+        Usuario usuarioActualizado = new Usuario(1L,"nombre","otro@mail.com",3,"otro");
+
+        PrioridadRequest prioridadRequest = new PrioridadRequest();
+        prioridadRequest.setPrioridad(3);
+
+        when(port.obtenerUsuarioPorMail(email)).thenReturn(usuarioAdmin);
+        when(port.obtenerUsuarioPorId(1L)).thenReturn(usuario);
+        when(port.actualizarPrioridad(1L,prioridadRequest.getPrioridad())).thenReturn(usuarioActualizado);
+
+        UsuarioResponseDto usuarioResponseDto = actualizarPrioridadService.actualizarPrioridad(1L,prioridadRequest,email);
+
+        Assertions.assertEquals(1L,usuarioResponseDto.getId());
+        Assertions.assertEquals("nombre",usuarioResponseDto.getNombre());
+
+    }
+
+    @Test
+    public void usuarioNoPuedeActualizarPrioridad() {
+        UsuarioRepositoryPort port = Mockito.mock(UsuarioRepositoryPort.class);
+        ActualizarPrioridadService actualizarPrioridadService = new ActualizarPrioridadService(port);
+
+        String email = "user@user.com";
+        Usuario usuarioActual = new Usuario(10L,"user",email,1,"apellido");
+
+        Usuario usuario = new Usuario(1L,"nombre","otro@mail.com",1,"otro");
+
+        PrioridadRequest prioridadRequest = new PrioridadRequest();
+        prioridadRequest.setPrioridad(3);
+
+        when(port.obtenerUsuarioPorMail(email)).thenReturn(usuarioActual);
+        when(port.obtenerUsuarioPorId(1L)).thenReturn(usuario);
+
+        Assertions.assertThrows(NoAutorizadoException.class, ()-> actualizarPrioridadService.actualizarPrioridad(1L,prioridadRequest,email));
+        verify(port,never()).actualizarPrioridad(1L,prioridadRequest.getPrioridad());
+
     }
 
 

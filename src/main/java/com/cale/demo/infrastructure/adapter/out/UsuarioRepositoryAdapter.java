@@ -87,4 +87,18 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
 
         this.usuarioRepository.deleteById(id);
     }
+
+    @Override
+    public Usuario actualizarPrioridad(Long id, Integer prioridad) {
+        Optional<UsuarioJPAEntity> usuarioJPAEntity = this.usuarioRepository.findById(id);
+        if (usuarioJPAEntity.isEmpty()){
+            throw new RecursoNoEncontradoException("No existe usuario con el id: " + id);
+        }
+
+        usuarioJPAEntity.get().setPrioridad(prioridad);
+        UsuarioJPAEntity usuarioJPAEntityActualizado = this.usuarioRepository.save(usuarioJPAEntity.get());
+
+        return new Usuario(usuarioJPAEntityActualizado.getId(),usuarioJPAEntityActualizado.getNombre(),
+                usuarioJPAEntityActualizado.getEmail(),usuarioJPAEntityActualizado.getPrioridad(),usuarioJPAEntityActualizado.getApellido());
+    }
 }

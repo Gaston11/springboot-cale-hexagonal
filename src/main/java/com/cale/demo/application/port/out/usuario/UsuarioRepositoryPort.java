@@ -16,4 +16,6 @@ public interface UsuarioRepositoryPort {
     List<Usuario> obtenerUsuariosPorPrioridad(Integer prioridad);
 
     void eliminarUsuario(Long id);
+
+    Usuario actualizarPrioridad(Long id, Integer prioridad);
 }

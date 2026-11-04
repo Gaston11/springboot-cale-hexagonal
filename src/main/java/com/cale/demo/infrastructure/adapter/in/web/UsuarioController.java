@@ -1,9 +1,6 @@
 package com.cale.demo.infrastructure.adapter.in.web;
 
-import com.cale.demo.application.port.in.usuario.EliminarUsuarioUseCase;
-import com.cale.demo.application.port.in.usuario.ObtenerUsuarioPorPrioridadUseCase;
-import com.cale.demo.application.port.in.usuario.ObtenerUsuarioUseCase;
-import com.cale.demo.application.port.in.usuario.ObtenerUsuariosUseCase;
+import com.cale.demo.application.port.in.usuario.*;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.exepciones.ErrorResponse;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PrioridadRequest;
@@ -39,14 +36,17 @@ public class UsuarioController {
     final ObtenerUsuarioUseCase obtenerUsuarioUseCase;
     final ObtenerUsuarioPorPrioridadUseCase obtenerUsuarioPorPrioridadUseCase;
     final EliminarUsuarioUseCase eliminarUsuarioUseCase;
+    final ActualizarPrioridadUseCase actualizarPrioridadUseCase;
 
     public UsuarioController(ObtenerUsuariosUseCase obtenerUsuariosUseCase, ObtenerUsuarioUseCase obtenerUsuarioUseCase,
                              ObtenerUsuarioPorPrioridadUseCase obtenerUsuarioPorPrioridadUseCase,
-                             EliminarUsuarioUseCase eliminarUsuarioUseCase) {
+                             EliminarUsuarioUseCase eliminarUsuarioUseCase,
+                             ActualizarPrioridadUseCase actualizarPrioridadUseCase) {
         this.obtenerUsuariosUseCase = obtenerUsuariosUseCase;
         this.obtenerUsuarioUseCase = obtenerUsuarioUseCase;
         this.obtenerUsuarioPorPrioridadUseCase = obtenerUsuarioPorPrioridadUseCase;
         this.eliminarUsuarioUseCase = eliminarUsuarioUseCase;
+        this.actualizarPrioridadUseCase = actualizarPrioridadUseCase;
 
     }
 
@@ -155,12 +155,25 @@ public class UsuarioController {
         this.eliminarUsuarioUseCase.eliminarUsuario(id,email);
     }
 
-    /*
+    @Operation(
+            summary = "Actualizar prioridad de usuario",
+            description = "Actualiza la prioridad del usuario por id."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Usuario actualizado correctamente"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Usuario no encontrado",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+            )
+    })
 
     @PatchMapping(path = "/{id}/prioridad")
-    public UsuarioResponseDto updatePrioridadDeUsuarioPorId(@PathVariable("id") Long id, @RequestBody PrioridadRequest prioridad){
-        return this.usuarioService.actualizarPrioridad(id,prioridad);
+    public UsuarioResponseDto updatePrioridadDeUsuarioPorId(@PathVariable("id") Long id, @RequestBody PrioridadRequest prioridad, Authentication authentication){
+        String email = authentication.getName();
+        return this.actualizarPrioridadUseCase.actualizarPrioridad(id,prioridad,email);
     }
-
-     */
 }
