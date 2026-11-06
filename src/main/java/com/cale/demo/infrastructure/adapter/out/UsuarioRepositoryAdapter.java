@@ -5,6 +5,7 @@ import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.exepciones.NoAutorizadoException;
 import com.cale.demo.exepciones.RecursoNoEncontradoException;
+import com.cale.demo.infrastructure.adapter.in.web.dto.request.RegisterRequest;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
 import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuarioRepository;
 import com.cale.demo.infrastructure.persistence.entity.usuario.UsuarioJPAEntity;
@@ -30,8 +31,12 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
             throw new RecursoNoEncontradoException("Usuario no encontrado con email " + mail);
         }
 
-        return new Usuario(usuarioJPAEntity.getId(),usuarioJPAEntity.getNombre(),
+        Usuario usuario = new Usuario(usuarioJPAEntity.getId(),usuarioJPAEntity.getNombre(),
                 usuarioJPAEntity.getEmail(),usuarioJPAEntity.getPrioridad(),usuarioJPAEntity.getApellido());
+
+        usuario.setRol(usuarioJPAEntity.getRol());
+        usuario.setPassword(usuarioJPAEntity.getPassword());
+        return usuario;
 
     }
 
@@ -100,5 +105,20 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
 
         return new Usuario(usuarioJPAEntityActualizado.getId(),usuarioJPAEntityActualizado.getNombre(),
                 usuarioJPAEntityActualizado.getEmail(),usuarioJPAEntityActualizado.getPrioridad(),usuarioJPAEntityActualizado.getApellido());
+    }
+
+    @Override
+    public Usuario guardar(RegisterRequest registerRequest) {
+        UsuarioJPAEntity usuarioJPAEntity = new UsuarioJPAEntity();
+        usuarioJPAEntity.setNombre(registerRequest.getNombre());
+        usuarioJPAEntity.setEmail(registerRequest.getEmail());
+        usuarioJPAEntity.setRol(Rol.USER); //todos son USER
+        usuarioJPAEntity.setApellido(registerRequest.getApellido());
+        usuarioJPAEntity.setPassword(registerRequest.getPassword());
+        usuarioJPAEntity.setPrioridad(10); // todos empiezan con 10
+        usuarioJPAEntity = this.usuarioRepository.save(usuarioJPAEntity);
+
+        return new Usuario(usuarioJPAEntity.getId(),usuarioJPAEntity.getNombre(),usuarioJPAEntity.getEmail(),
+                usuarioJPAEntity.getPrioridad(),usuarioJPAEntity.getApellido());
     }
 }

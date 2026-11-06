@@ -1,6 +1,7 @@
 package com.cale.demo.application.port.out.usuario;
 
 import com.cale.demo.domain.Usuario;
+import com.cale.demo.infrastructure.adapter.in.web.dto.request.RegisterRequest;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
 import org.springframework.data.domain.Pageable;
 
@@ -18,4 +19,6 @@ public interface UsuarioRepositoryPort {
     void eliminarUsuario(Long id);
 
     Usuario actualizarPrioridad(Long id, Integer prioridad);
+
+    Usuario guardar(RegisterRequest registerRequest);
 }

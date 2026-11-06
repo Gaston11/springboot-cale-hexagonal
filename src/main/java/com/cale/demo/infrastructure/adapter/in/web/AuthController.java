@@ -1,5 +1,7 @@
 package com.cale.demo.infrastructure.adapter.in.web;
 
+import com.cale.demo.application.port.in.auth.LoginUseCase;
+import com.cale.demo.application.port.in.auth.RegistrarUsuarioUseCase;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.LoginRequest;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.LoginResponse;
@@ -27,11 +29,12 @@ import org.springframework.web.bind.annotation.RestController;
 )
 public class AuthController {
 
-    /*
-    private final AuthService authService;
+    private final RegistrarUsuarioUseCase registrarUsuarioUseCase;
+    private final LoginUseCase loginUseCase;
 
-    public AuthController(AuthService authService) {
-        this.authService = authService;
+    public AuthController(RegistrarUsuarioUseCase registrarUsuarioUseCase, LoginUseCase loginUseCase) {
+        this.registrarUsuarioUseCase = registrarUsuarioUseCase;
+        this.loginUseCase = loginUseCase;
     }
 
     @Operation(
@@ -57,7 +60,11 @@ public class AuthController {
     })
     @PostMapping("/register")
     public UsuarioResponseDto register(@Valid @RequestBody RegisterRequest registerRequest) {
-        return authService.register(registerRequest);
+        Usuario usuario = registrarUsuarioUseCase.register(registerRequest);
+        UsuarioResponseDto responseDto = new UsuarioResponseDto();
+        responseDto.setNombre(usuario.getNombre());
+        responseDto.setId(usuario.getId());
+        return responseDto;
     }
 
     @Operation(
@@ -89,8 +96,9 @@ public class AuthController {
     })
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest loginRequest) {
-        return authService.login(loginRequest);
-    }
+        LoginResponse loginResponse = new LoginResponse();
+        loginResponse.setToken(loginUseCase.login(loginRequest));
 
-     */
+        return loginResponse;
+    }
 }
