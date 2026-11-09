@@ -7,7 +7,11 @@ import com.cale.demo.domain.Usuario;
 import com.cale.demo.exepciones.NoAutorizadoException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PrioridadRequest;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseDto;
+import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
+@Service
 public class ActualizarPrioridadService implements ActualizarPrioridadUseCase {
 
     final UsuarioRepositoryPort usuarioRepositoryPort;
@@ -18,9 +22,9 @@ public class ActualizarPrioridadService implements ActualizarPrioridadUseCase {
 
     @Override
     public UsuarioResponseDto actualizarPrioridad(Long id, PrioridadRequest prioridad, String email) {
-        Usuario usuario = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
+        Optional<Usuario> usuario = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
 
-        if (usuario.getRol() != Rol.ADMIN){
+        if (usuario.get().getRol() != Rol.ADMIN){
             throw new NoAutorizadoException("No autorizado");
         }
 

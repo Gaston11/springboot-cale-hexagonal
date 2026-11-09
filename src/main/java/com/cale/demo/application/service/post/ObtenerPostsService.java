@@ -5,8 +5,10 @@ import com.cale.demo.application.port.out.post.PostRepositoryPort;
 import com.cale.demo.domain.Post;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 
-public class ObtenerPostsService extends ToolsPost implements ObtenerPostsUseCase {
+@Service
+public class ObtenerPostsService implements ObtenerPostsUseCase {
 
     final PostRepositoryPort postRepositoryPort;
 

@@ -2,8 +2,6 @@ package com.cale.demo.integrationTest;
 
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.LoginRequest;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.RegisterRequest;
-import com.cale.demo.repositories.CategoriaRepository;
-import com.cale.demo.repositories.UsuarioRepository;
 import jakarta.transaction.Transactional;
 
 import org.junit.jupiter.api.Test;

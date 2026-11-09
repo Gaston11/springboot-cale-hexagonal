@@ -1,11 +1,14 @@
 package com.cale.demo.hexagonal.application;
 
+import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.application.service.categoria.CrearCategoriaService;
 import com.cale.demo.application.port.out.categoria.CategoriaRepositoryPort;
 import com.cale.demo.application.service.categoria.EliminarCategoriaService;
 import com.cale.demo.application.service.categoria.ObtenerCategoriaService;
 import com.cale.demo.application.service.categoria.ObtenerCategoriasService;
 import com.cale.demo.domain.Categoria;
+import com.cale.demo.domain.Rol;
+import com.cale.demo.domain.Usuario;
 import com.cale.demo.exepciones.RecursoNoEncontradoException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -25,9 +28,14 @@ public class CategoriaServiceTest {
     void crearYGuardarCategoria() {
 
         CategoriaRepositoryPort port = Mockito.mock(CategoriaRepositoryPort.class);
-        CrearCategoriaService service = new CrearCategoriaService(port);
+        UsuarioRepositoryPort repositoryPort = Mockito.mock(UsuarioRepositoryPort.class);
+        CrearCategoriaService service = new CrearCategoriaService(port,repositoryPort);
 
-        service.create("Java");
+        Usuario usuario = new Usuario(10L,"Gastón","mail@mail.com",10,"apellido");
+        usuario.setRol(Rol.ADMIN);
+        when(repositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(Optional.of(usuario));
+
+        service.create("Java","mail@mail.com");
 
         verify(port).crear(
                 argThat(categoria ->
@@ -38,13 +46,17 @@ public class CategoriaServiceTest {
     @Test
     void eliminarCategoria() {
         CategoriaRepositoryPort port = Mockito.mock(CategoriaRepositoryPort.class);
-        EliminarCategoriaService service = new EliminarCategoriaService(port);
+        UsuarioRepositoryPort repositoryPort = Mockito.mock(UsuarioRepositoryPort.class);
+        EliminarCategoriaService service = new EliminarCategoriaService(port,repositoryPort);
 
         Categoria categoria = new Categoria("Java");
+        Usuario usuario = new Usuario(10L,"Gastón","mail@mail.com",10,"apellido");
+        usuario.setRol(Rol.ADMIN);
+        when(repositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(Optional.of(usuario));
         when(port.buscarPorId(1L))
                 .thenReturn(Optional.of(categoria));
 
-        service.eliminarCategoria(1L);
+        service.eliminarCategoria(1L,"mail@mail.com");
 
         verify(port).buscarPorId(1L);
         verify(port).eliminar(categoria);

@@ -8,7 +8,11 @@ import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.exepciones.NoAutorizadoException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
+import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
+@Service
 public class ActualizarComentarioService implements ActualizarComentarioUseCase {
 
     final ComentarioRepositoryPort comentarioRepositoryPort;
@@ -21,11 +25,11 @@ public class ActualizarComentarioService implements ActualizarComentarioUseCase 
 
     @Override
     public Comentario editarComentario(long id, ComentarioRequestDto comentarioRequestDto, String email) {
-        Usuario usuarioActual = usuarioRepositoryPort.obtenerUsuarioPorMail(email);
+        Optional<Usuario> usuarioActual = usuarioRepositoryPort.obtenerUsuarioPorMail(email);
         Usuario usuarioDeComentario = comentarioRepositoryPort.obtenerUsuario(id);
 
-        if (!usuarioActual.getId().equals(usuarioDeComentario.getId()) &&
-            usuarioActual.getRol() != Rol.ADMIN) {
+        if (!usuarioActual.get().getId().equals(usuarioDeComentario.getId()) &&
+            usuarioActual.get().getRol() != Rol.ADMIN) {
             throw new NoAutorizadoException("No autorizado a editar comentario");
         }
 

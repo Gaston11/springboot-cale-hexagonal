@@ -8,7 +8,6 @@ import com.cale.demo.infrastructure.adapter.in.web.dto.response.LoginResponse;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.RegisterRequest;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseDto;
 import com.cale.demo.exepciones.ErrorResponse;
-import com.cale.demo.services.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;

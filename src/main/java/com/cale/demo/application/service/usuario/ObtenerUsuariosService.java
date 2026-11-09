@@ -5,7 +5,9 @@ import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 
+@Service
 public class ObtenerUsuariosService implements ObtenerUsuariosUseCase {
 
     final UsuarioRepositoryPort usuarioRepositoryPort;

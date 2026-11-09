@@ -7,7 +7,6 @@ import com.cale.demo.exepciones.RecursoNoEncontradoException;
 import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.repositories.ComentarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

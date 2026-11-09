@@ -2,7 +2,6 @@ package com.cale.demo.security;
 
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.repositories.UsuarioRepository;
 import jakarta.servlet.FilterChain;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

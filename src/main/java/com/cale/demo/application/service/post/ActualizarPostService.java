@@ -10,12 +10,14 @@ import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.exepciones.NoAutorizadoException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
+import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 
-public class ActualizarPostService extends ToolsPost implements ActualizarPostUseCase  {
+@Service
+public class ActualizarPostService implements ActualizarPostUseCase  {
 
     private PostRepositoryPort postRepositoryPort;
     private UsuarioRepositoryPort usuarioRepositoryPort;
@@ -31,10 +33,10 @@ public class ActualizarPostService extends ToolsPost implements ActualizarPostUs
     @Override
     public Post actualizarPost(PostRequestDto postRequestDto, Long id, String email) {
         Post post = this.postRepositoryPort.findPostById(id);
-        Usuario usuarioActual = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
+        Optional<Usuario> usuarioActual = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
 
-        if (!post.getUsuario().getId().equals(usuarioActual.getId()) &&
-            (usuarioActual.getRol() != Rol.ADMIN)) {
+        if (!post.getUsuario().getId().equals(usuarioActual.get().getId()) &&
+            (usuarioActual.get().getRol() != Rol.ADMIN)) {
             throw new NoAutorizadoException("No puedes editar el post con id: " + id);
         }
 

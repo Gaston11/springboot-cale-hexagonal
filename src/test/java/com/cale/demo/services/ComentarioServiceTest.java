@@ -6,8 +6,6 @@ import com.cale.demo.exepciones.NoAutorizadoException;
 import com.cale.demo.exepciones.RecursoNoEncontradoException;
 import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Rol;
-import com.cale.demo.repositories.ComentarioRepository;
-import com.cale.demo.repositories.UsuarioRepository;
 import com.cale.demo.security.JwtService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

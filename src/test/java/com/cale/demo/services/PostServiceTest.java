@@ -10,10 +10,7 @@ import com.cale.demo.infrastructure.adapter.in.web.dto.response.ComentarioRespon
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PostResponseDto;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseDto;
-import com.cale.demo.repositories.CategoriaRepository;
-import com.cale.demo.repositories.ComentarioRepository;
-import com.cale.demo.repositories.PostRepository;
-import com.cale.demo.repositories.UsuarioRepository;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

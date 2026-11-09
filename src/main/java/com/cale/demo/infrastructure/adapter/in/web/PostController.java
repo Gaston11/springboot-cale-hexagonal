@@ -1,11 +1,6 @@
 package com.cale.demo.infrastructure.adapter.in.web;
 
-import com.cale.demo.application.port.in.post.CrearComentarioUseCase;
-import com.cale.demo.application.port.in.post.ObtenerComentariosUseCase;
-import com.cale.demo.application.port.in.post.ActualizarPostUseCase;
-import com.cale.demo.application.port.in.post.CrearPostUseCase;
-import com.cale.demo.application.port.in.post.EliminarPostUseCase;
-import com.cale.demo.application.port.in.post.ObtenerPostsUseCase;
+import com.cale.demo.application.port.in.post.*;
 import com.cale.demo.domain.Categoria;
 import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Post;
@@ -16,6 +11,7 @@ import com.cale.demo.infrastructure.adapter.in.web.dto.response.ComentarioRespon
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PostResponseDto;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseDto;
+import com.cale.demo.infrastructure.adapter.in.web.mapper.PostWebMapper;
 import com.cale.demo.services.PostService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -54,17 +50,20 @@ public class PostController {
     final ActualizarPostUseCase actualizarPostUseCase;
     final CrearComentarioUseCase crearComentarioUseCase;
     final ObtenerComentariosUseCase obtenerComentariosUseCase;
+    final PostWebMapper postWebMapper;
 
-    public PostController(CrearPostUseCase crearPostUseCase,  ObtenerPostsUseCase obtenerPostsUseCase,
+    public PostController(CrearPostUseCase crearPostUseCase, ObtenerPostsUseCase obtenerPostsUseCase,
                           EliminarPostUseCase eliminarPostUseCase, ActualizarPostUseCase actualizarPostUseCase,
                           CrearComentarioUseCase crearComentarioUseCase,
-                          ObtenerComentariosUseCase obtenerComentariosUseCase) {
+                          ObtenerComentariosUseCase obtenerComentariosUseCase,
+                          PostWebMapper postWebMapper) {
         this.crearPostUseCase = crearPostUseCase;
         this.obtenerPostsUseCase = obtenerPostsUseCase;
         this.eliminarPostUseCase = eliminarPostUseCase;
         this.actualizarPostUseCase = actualizarPostUseCase;
         this.crearComentarioUseCase = crearComentarioUseCase;
         this.obtenerComentariosUseCase = obtenerComentariosUseCase;
+        this.postWebMapper = postWebMapper;
     }
 
     @Operation(
@@ -137,28 +136,17 @@ public class PostController {
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public PostResponseDto guardarPost(@Valid @RequestBody PostRequestDto postRequestDto,
-                                       Authentication authentication) {
+    public PostResponseDto guardarPost(
+            @Valid @RequestBody PostRequestDto postRequestDto,
+            Authentication authentication) {
+
         String email = authentication.getName();
-        Post post = crearPostUseCase.createPost(postRequestDto,email);
 
-        UsuarioResponseDto usuarioResponseDto = new UsuarioResponseDto();
-        usuarioResponseDto.setNombre(post.getUsuario().getNombre());
-        usuarioResponseDto.setId(post.getUsuario().getId());
+        CrearPostCommand command = postWebMapper.toCommand(postRequestDto);
 
-        Set<String> nombreCategorias = new HashSet<>();
-        for (Categoria categoria : post.getCategorias()) {
-            nombreCategorias.add(categoria.getNombre());
-        }
+        Post post = crearPostUseCase.createPost(command, email);
 
-        PostResponseDto postResponseDto = new PostResponseDto();
-        postResponseDto.setId(post.getId());
-        postResponseDto.setTitulo(post.getTitulo());
-        postResponseDto.setNombreCategorias(nombreCategorias);
-        //postResponseDto.setFechaActualizacion();
-        //postResponseDto.setFechaCreacion(post.get);
-        postResponseDto.setUsuario(usuarioResponseDto);
-        return postResponseDto;
+        return postWebMapper.toResponse(post);
     }
 
 

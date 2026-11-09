@@ -2,7 +2,6 @@ package com.cale.demo.integrationTest;
 
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PrioridadRequest;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.repositories.UsuarioRepository;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

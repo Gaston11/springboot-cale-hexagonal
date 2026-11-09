@@ -7,7 +7,11 @@ import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
+import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
+@Service
 public class CrearComentarioService implements CrearComentarioUseCase {
 
     final ComentarioRepositoryPort comentarioRepositoryPort;
@@ -24,8 +28,8 @@ public class CrearComentarioService implements CrearComentarioUseCase {
 
     @Override
     public Comentario crearComentario(Long id, ComentarioRequestDto comentarioRequestDto, String email) {
-        Usuario usuario = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
+        Optional<Usuario> usuario = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
 
-        return this.postRepositoryPort.crearComentario(id, comentarioRequestDto, usuario);
+        return this.postRepositoryPort.crearComentario(id, comentarioRequestDto, usuario.get());
     }
 }

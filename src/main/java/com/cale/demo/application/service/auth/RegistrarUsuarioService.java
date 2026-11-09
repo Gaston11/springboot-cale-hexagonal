@@ -6,7 +6,9 @@ import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.exepciones.RecursoYaExisteException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.RegisterRequest;
+import org.springframework.stereotype.Service;
 
+@Service
 public class RegistrarUsuarioService implements RegistrarUsuarioUseCase {
 
     final UsuarioRepositoryPort usuarioRepositoryPort;

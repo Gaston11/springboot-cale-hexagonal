@@ -15,6 +15,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+import java.util.Optional;
+
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
@@ -36,6 +38,7 @@ public class AuthServiceTest {
 
         Usuario usuario = new Usuario(1L,"nombre","email@mail.com",10,"apellido");
 
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail(anyString())).thenReturn(null);
         when(usuarioRepositoryPort.guardar(registerRequest)).thenReturn(usuario);
         when(passwordEncoder.encode(registerRequest.getPassword())).thenReturn("password_encriptado");
 
@@ -65,7 +68,7 @@ public class AuthServiceTest {
 
         Usuario usuario = new Usuario(1L,"nombre","email@mail.com",10,"apellido");
 
-        when(usuarioRepositoryPort.obtenerUsuarioPorMail(registerRequest.getEmail())).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail(registerRequest.getEmail())).thenReturn(Optional.of(usuario));
 
         Assertions.assertThrows(RecursoYaExisteException.class, () -> registrarUsuarioService.register(registerRequest));
 
@@ -86,7 +89,7 @@ public class AuthServiceTest {
         loginRequest.setEmail("email@mail");
         loginRequest.setPassword("password");
 
-        when(usuarioRepositoryPort.obtenerUsuarioPorMail(loginRequest.getEmail())).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail(loginRequest.getEmail())).thenReturn(Optional.of(usuario));
         when(passwordEncoder.matches(anyString(),anyString())).thenReturn(true);
         when(tokenGeneratorPort.generateToken(loginRequest.getEmail())).thenReturn("token");
 
@@ -110,7 +113,7 @@ public class AuthServiceTest {
         loginRequest.setEmail("email@mail");
         loginRequest.setPassword("password");
 
-        when(usuarioRepositoryPort.obtenerUsuarioPorMail(loginRequest.getEmail())).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail(loginRequest.getEmail())).thenReturn(Optional.of(usuario));
         when(passwordEncoder.matches("password_incorrecta","passwordHash")).thenReturn(false);
         //when(tokenGeneratorPort.generateToken(loginRequest.getEmail())).thenReturn("token");
 

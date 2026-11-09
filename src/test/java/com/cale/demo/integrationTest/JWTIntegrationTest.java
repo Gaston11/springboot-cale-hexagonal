@@ -1,7 +1,6 @@
 package com.cale.demo.integrationTest;
 
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
-import com.cale.demo.repositories.UsuarioRepository;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

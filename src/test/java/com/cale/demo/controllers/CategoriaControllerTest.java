@@ -4,7 +4,6 @@ import com.cale.demo.domain.Categoria;
 import com.cale.demo.exepciones.RecursoNoEncontradoException;
 import com.cale.demo.infrastructure.adapter.in.web.CategoriaController;
 import com.cale.demo.security.JwtAuthenticationFilter;
-import com.cale.demo.services.CategoriaService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

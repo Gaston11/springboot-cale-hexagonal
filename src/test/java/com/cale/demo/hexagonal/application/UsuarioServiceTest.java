@@ -128,7 +128,7 @@ public class UsuarioServiceTest {
         Usuario usuarioAdmin = new Usuario(10L,"admin",email,1,"apellido");
         usuarioAdmin.setRol(Rol.ADMIN);
 
-        when(usuarioRepositoryPort.obtenerUsuarioPorMail(email)).thenReturn(usuarioAdmin);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail(email)).thenReturn(Optional.of(usuarioAdmin));
         Assertions.assertDoesNotThrow(()->eliminarUsuarioService.eliminarUsuario(1L, email));
         verify(usuarioRepositoryPort).eliminarUsuario(1L);
 
@@ -146,7 +146,7 @@ public class UsuarioServiceTest {
         Usuario usuario = new Usuario(10L,"admim",email,1,"apellido");
         usuario.setRol(Rol.ADMIN);
 
-        when(port.obtenerUsuarioPorMail(email)).thenReturn(usuario);
+        when(port.obtenerUsuarioPorMail(email)).thenReturn(Optional.of(usuario));
         service.eliminarUsuario(1L, email);
 
         verify(port).eliminarUsuario(1L);
@@ -193,7 +193,7 @@ public class UsuarioServiceTest {
         PrioridadRequest prioridadRequest = new PrioridadRequest();
         prioridadRequest.setPrioridad(3);
 
-        when(port.obtenerUsuarioPorMail(email)).thenReturn(usuarioAdmin);
+        when(port.obtenerUsuarioPorMail(email)).thenReturn(Optional.of(usuarioAdmin));
         when(port.obtenerUsuarioPorId(1L)).thenReturn(usuario);
         when(port.actualizarPrioridad(1L,prioridadRequest.getPrioridad())).thenReturn(usuarioActualizado);
 
@@ -217,7 +217,7 @@ public class UsuarioServiceTest {
         PrioridadRequest prioridadRequest = new PrioridadRequest();
         prioridadRequest.setPrioridad(3);
 
-        when(port.obtenerUsuarioPorMail(email)).thenReturn(usuarioActual);
+        when(port.obtenerUsuarioPorMail(email)).thenReturn(Optional.of(usuarioActual));
         when(port.obtenerUsuarioPorId(1L)).thenReturn(usuario);
 
         Assertions.assertThrows(NoAutorizadoException.class, ()-> actualizarPrioridadService.actualizarPrioridad(1L,prioridadRequest,email));

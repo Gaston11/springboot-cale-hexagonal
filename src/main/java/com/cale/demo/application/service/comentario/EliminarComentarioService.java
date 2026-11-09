@@ -6,7 +6,11 @@ import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.exepciones.NoAutorizadoException;
+import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
+@Service
 public class EliminarComentarioService implements EliminarComentarioUseCase {
 
     final ComentarioRepositoryPort comentarioRepositoryPort;
@@ -20,11 +24,11 @@ public class EliminarComentarioService implements EliminarComentarioUseCase {
 
     @Override
     public void eliminarComentario(long id, String email) {
-        Usuario usuarioActual = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
+        Optional<Usuario> usuarioActual = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
         Usuario usuarioDelComentario = this.comentarioRepositoryPort.obtenerUsuario(id);
 
-        if (usuarioActual.getId() != usuarioDelComentario.getId() &&
-            usuarioActual.getRol() != Rol.ADMIN) {
+        if (usuarioActual.get().getId() != usuarioDelComentario.getId() &&
+            usuarioActual.get().getRol() != Rol.ADMIN) {
             throw new NoAutorizadoException("No Autorizado para eliminar comentario");
         }
 

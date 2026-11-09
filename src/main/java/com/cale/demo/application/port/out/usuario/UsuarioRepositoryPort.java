@@ -6,9 +6,10 @@ import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
 import org.springframework.data.domain.Pageable;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface UsuarioRepositoryPort {
-    Usuario obtenerUsuarioPorMail(String mail);
+    Optional<Usuario> obtenerUsuarioPorMail(String mail);
 
     Usuario obtenerUsuarioPorId(Long id);
 

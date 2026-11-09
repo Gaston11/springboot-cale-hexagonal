@@ -1,7 +1,7 @@
 package com.cale.demo.security;
 
+import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.repositories.UsuarioRepository;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -24,11 +24,11 @@ import java.util.List;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
-    private final UsuarioRepository usuarioRepository;
+    private final UsuarioRepositoryPort  usuarioRepositoryPort;
 
-    public JwtAuthenticationFilter(JwtService jwtService, UsuarioRepository usuarioRepository) {
+    public JwtAuthenticationFilter(JwtService jwtService, UsuarioRepositoryPort usuarioRepositoryPort) {
         this.jwtService = jwtService;
-        this.usuarioRepository = usuarioRepository;
+        this.usuarioRepositoryPort = usuarioRepositoryPort;
     }
 
     @Override
@@ -46,7 +46,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String token = authHeader.substring(7);
             String email = jwtService.extraerEmail(token);
 
-            Usuario usuario = usuarioRepository.findByEmail(email)
+            Usuario usuario = usuarioRepositoryPort.obtenerUsuarioPorMail(email)
                     .orElseThrow(() ->
                             new UsernameNotFoundException("Usuario no encontrado"));
 

@@ -4,5 +4,5 @@ import com.cale.demo.domain.Post;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
 
 public interface CrearPostUseCase {
-    Post createPost(PostRequestDto postRequestDto, String email);
+    Post createPost(CrearPostCommand crearPostCommand, String email);
 }

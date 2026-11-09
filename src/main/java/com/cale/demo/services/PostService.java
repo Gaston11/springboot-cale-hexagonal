@@ -10,9 +10,6 @@ import com.cale.demo.infrastructure.adapter.in.web.dto.response.ComentarioRespon
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PostResponseDto;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseDto;
-import com.cale.demo.repositories.CategoriaRepository;
-import com.cale.demo.repositories.ComentarioRepository;
-import com.cale.demo.repositories.PostRepository;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

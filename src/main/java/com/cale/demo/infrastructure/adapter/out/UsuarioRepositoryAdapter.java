@@ -11,11 +11,13 @@ import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuario
 import com.cale.demo.infrastructure.persistence.entity.usuario.UsuarioJPAEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@Repository
 public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
 
     final SpringDataUsuarioRepository usuarioRepository;
@@ -25,10 +27,10 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
     }
 
     @Override
-    public Usuario obtenerUsuarioPorMail(String mail) {
+    public Optional<Usuario> obtenerUsuarioPorMail(String mail) {
         UsuarioJPAEntity usuarioJPAEntity = this.usuarioRepository.findByEmail(mail);
         if (usuarioJPAEntity == null) {
-            throw new RecursoNoEncontradoException("Usuario no encontrado con email " + mail);
+           return Optional.empty();
         }
 
         Usuario usuario = new Usuario(usuarioJPAEntity.getId(),usuarioJPAEntity.getNombre(),
@@ -36,7 +38,7 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
 
         usuario.setRol(usuarioJPAEntity.getRol());
         usuario.setPassword(usuarioJPAEntity.getPassword());
-        return usuario;
+        return Optional.of(usuario);
 
     }
 

@@ -6,7 +6,6 @@ import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseD
 import com.cale.demo.exepciones.RecursoNoEncontradoException;
 import com.cale.demo.infrastructure.adapter.in.web.UsuarioController;
 import com.cale.demo.security.JwtAuthenticationFilter;
-import com.cale.demo.services.UsuarioService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

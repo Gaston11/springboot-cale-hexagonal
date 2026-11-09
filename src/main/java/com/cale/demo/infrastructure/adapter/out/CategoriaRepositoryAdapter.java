@@ -4,11 +4,13 @@ import com.cale.demo.application.port.out.categoria.CategoriaRepositoryPort;
 import com.cale.demo.domain.Categoria;
 import com.cale.demo.infrastructure.persistence.entity.categoria.CategoriaJPAEntity;
 import com.cale.demo.infrastructure.persistence.entity.categoria.SpringDataCategoriaRepository;
+import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@Repository
 public class CategoriaRepositoryAdapter implements CategoriaRepositoryPort {
 
     private final SpringDataCategoriaRepository springDataCategoriaRepository;

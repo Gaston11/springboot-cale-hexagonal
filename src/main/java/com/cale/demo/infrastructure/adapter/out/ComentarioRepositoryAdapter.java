@@ -14,9 +14,11 @@ import com.cale.demo.infrastructure.persistence.entity.post.PostJPAEntity;
 import com.cale.demo.infrastructure.persistence.entity.post.SpringDataPostRepository;
 import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuarioRepository;
 import com.cale.demo.infrastructure.persistence.entity.usuario.UsuarioJPAEntity;
+import org.springframework.stereotype.Repository;
 
 import java.util.*;
 
+@Repository
 public class ComentarioRepositoryAdapter implements ComentarioRepositoryPort {
 
     final SpringDataComentarioRepository comentarioRepositoryPort;

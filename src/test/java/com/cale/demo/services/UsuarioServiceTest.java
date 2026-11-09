@@ -7,7 +7,6 @@ import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseD
 import com.cale.demo.exepciones.NoAutorizadoException;
 import com.cale.demo.exepciones.RecursoNoEncontradoException;
 import com.cale.demo.domain.Rol;
-import com.cale.demo.repositories.UsuarioRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

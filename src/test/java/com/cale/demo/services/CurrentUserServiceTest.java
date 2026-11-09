@@ -3,7 +3,6 @@ package com.cale.demo.services;
 import com.cale.demo.exepciones.RecursoNoEncontradoException;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.repositories.UsuarioRepository;
 import com.cale.demo.security.JwtService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

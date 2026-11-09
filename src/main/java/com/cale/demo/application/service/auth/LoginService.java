@@ -8,7 +8,11 @@ import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.exepciones.NoAutorizadoException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.LoginRequest;
+import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
+@Service
 public class LoginService implements LoginUseCase {
 
     final UsuarioRepositoryPort usuarioRepositoryPort;
@@ -26,10 +30,10 @@ public class LoginService implements LoginUseCase {
     @Override
     public String login(LoginRequest loginRequest) {
         String email = loginRequest.getEmail();
-        Usuario usuario = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
+        Optional<Usuario> usuario = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
 
         if (!passwordEncoderPort.matches(
-                loginRequest.getPassword(), usuario.getPassword())) {
+                loginRequest.getPassword(), usuario.get().getPassword())) {
             throw new NoAutorizadoException("Credenciales incorrectas");
         }
         return this.tokenGeneratorPort.generateToken(email);

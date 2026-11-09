@@ -1,5 +1,6 @@
 package com.cale.demo.application.service.post;
 
+import com.cale.demo.application.port.in.post.CrearPostCommand;
 import com.cale.demo.application.port.in.post.CrearPostUseCase;
 import com.cale.demo.application.port.out.categoria.CategoriaRepositoryPort;
 import com.cale.demo.application.port.out.post.PostRepositoryPort;
@@ -9,11 +10,14 @@ import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.exepciones.RecursoNoEncontradoException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
+import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 
-public class CrearPostService extends ToolsPost implements CrearPostUseCase {
+@Service
+public class CrearPostService implements CrearPostUseCase {
 
     private final PostRepositoryPort postRepositoryPort;
     private final UsuarioRepositoryPort usuarioRepositoryPort;
@@ -28,19 +32,31 @@ public class CrearPostService extends ToolsPost implements CrearPostUseCase {
     }
 
     @Override
-    public Post createPost(PostRequestDto postRequestDto, String email) {
-        String titulo = postRequestDto.getTitulo();
-        String descripcion = postRequestDto.getDescripcion();
-        Usuario usuario = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
-        Set<Long> categoriasId = postRequestDto.getCategoriaIds();
-        Set<Categoria> categorias = new HashSet<Categoria>();
+    public Post createPost(CrearPostCommand command, String email) {
+
+        String titulo = command.getTitulo();
+        String descripcion = command.getDescripcion();
+
+        Optional<Usuario> usuario = usuarioRepositoryPort.obtenerUsuarioPorMail(email);
+
+        Set<Long> categoriasId = command.getCategoriaIds();
+
+        Set<Categoria> categorias = new HashSet<>();
+
         categoriasId.forEach(categoriaId -> {
-            categorias.add(categoriaRepositoryPort.buscarPorId(categoriaId)
-                    .orElseThrow( ()-> new RecursoNoEncontradoException("Categoria no encontrada")));
+            categorias.add(
+                    categoriaRepositoryPort.buscarPorId(categoriaId)
+                            .orElseThrow(() ->
+                                    new RecursoNoEncontradoException(
+                                            "Categoria no encontrada"
+                                    )
+                            )
+            );
         });
 
-        Post post = new Post(titulo, descripcion, usuario, categorias);
-        return this.postRepositoryPort.createPost(post);
+        Post post = new Post(titulo, descripcion, usuario.get(), categorias);
+
+        return postRepositoryPort.createPost(post);
     }
 
 }
