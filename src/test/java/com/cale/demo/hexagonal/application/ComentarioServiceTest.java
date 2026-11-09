@@ -5,7 +5,7 @@ import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.application.service.comentario.ActualizarComentarioService;
 import com.cale.demo.application.service.comentario.EliminarComentarioService;
 import com.cale.demo.domain.*;
-import com.cale.demo.exepciones.NoAutorizadoException;
+import com.cale.demo.excepciones.NoAutorizadoException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
 import com.cale.demo.infrastructure.persistence.entity.comentario.SpringDataComentarioRepository;
 import org.junit.jupiter.api.Assertions;

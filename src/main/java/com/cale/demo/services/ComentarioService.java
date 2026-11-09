@@ -1,13 +1,5 @@
 package com.cale.demo.services;
 
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.ComentarioResponseDto;
-import com.cale.demo.exepciones.NoAutorizadoException;
-import com.cale.demo.exepciones.RecursoNoEncontradoException;
-import com.cale.demo.domain.Comentario;
-import com.cale.demo.domain.Rol;
-import com.cale.demo.domain.Usuario;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service

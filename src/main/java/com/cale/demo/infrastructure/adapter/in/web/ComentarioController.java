@@ -5,7 +5,7 @@ import com.cale.demo.application.port.in.comentario.EliminarComentarioUseCase;
 import com.cale.demo.domain.Comentario;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.ComentarioResponseDto;
-import com.cale.demo.exepciones.ErrorResponse;
+import com.cale.demo.excepciones.ErrorResponse;
 import com.cale.demo.services.ComentarioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;

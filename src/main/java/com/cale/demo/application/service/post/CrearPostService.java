@@ -8,8 +8,7 @@ import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Categoria;
 import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.exepciones.RecursoNoEncontradoException;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
+import com.cale.demo.excepciones.RecursoNoEncontradoException;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;

@@ -6,7 +6,7 @@ import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.exepciones.NoAutorizadoException;
+import com.cale.demo.excepciones.NoAutorizadoException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
 import org.springframework.stereotype.Service;
 

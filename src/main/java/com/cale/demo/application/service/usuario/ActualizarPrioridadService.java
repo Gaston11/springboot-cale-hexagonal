@@ -4,7 +4,7 @@ import com.cale.demo.application.port.in.usuario.ActualizarPrioridadUseCase;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.exepciones.NoAutorizadoException;
+import com.cale.demo.excepciones.NoAutorizadoException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PrioridadRequest;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseDto;
 import org.springframework.stereotype.Service;

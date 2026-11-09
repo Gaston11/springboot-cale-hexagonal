@@ -1,4 +1,4 @@
-package com.cale.demo.exepciones;
+package com.cale.demo.excepciones;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;

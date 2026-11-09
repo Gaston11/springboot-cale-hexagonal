@@ -1,4 +1,4 @@
-package com.cale.demo.exepciones;
+package com.cale.demo.excepciones;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 

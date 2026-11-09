@@ -1,22 +1,6 @@
 package com.cale.demo.services;
 
-import com.cale.demo.domain.*;
-import com.cale.demo.exepciones.NoAutorizadoException;
-import com.cale.demo.exepciones.OperacionInvalidaException;
-import com.cale.demo.exepciones.RecursoNoEncontradoException;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.ComentarioResponseDto;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.PostResponseDto;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseDto;
-import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 public class PostService {

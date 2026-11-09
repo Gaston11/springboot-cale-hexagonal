@@ -8,7 +8,7 @@ import com.cale.demo.domain.Categoria;
 import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.exepciones.NoAutorizadoException;
+import com.cale.demo.excepciones.NoAutorizadoException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
 import org.springframework.stereotype.Service;
 

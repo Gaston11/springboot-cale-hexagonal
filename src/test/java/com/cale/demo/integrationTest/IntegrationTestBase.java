@@ -1,27 +1,6 @@
 package com.cale.demo.integrationTest;
 
-import com.cale.demo.domain.Usuario;
-import com.cale.demo.exepciones.OperacionInvalidaException;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.LoginRequest;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.RegisterRequest;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.LoginResponse;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.PostResponseDto;
-import com.cale.demo.domain.Categoria;
-import com.cale.demo.domain.Rol;
-
-import com.cale.demo.security.JwtService;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
-
-import java.util.Set;
-
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 public abstract class IntegrationTestBase {
     /*

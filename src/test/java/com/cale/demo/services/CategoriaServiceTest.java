@@ -1,22 +1,9 @@
 package com.cale.demo.services;
 
-import com.cale.demo.domain.Categoria;
-import com.cale.demo.domain.Usuario;
-import com.cale.demo.exepciones.NoAutorizadoException;
-import com.cale.demo.exepciones.RecursoNoEncontradoException;
-import com.cale.demo.domain.Rol;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.List;
-import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class CategoriaServiceTest {

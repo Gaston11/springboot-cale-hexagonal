@@ -9,7 +9,7 @@ import com.cale.demo.application.service.categoria.ObtenerCategoriasService;
 import com.cale.demo.domain.Categoria;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.exepciones.RecursoNoEncontradoException;
+import com.cale.demo.excepciones.RecursoNoEncontradoException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;

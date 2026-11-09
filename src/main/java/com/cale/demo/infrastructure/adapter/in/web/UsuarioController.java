@@ -2,7 +2,7 @@ package com.cale.demo.infrastructure.adapter.in.web;
 
 import com.cale.demo.application.port.in.usuario.*;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.exepciones.ErrorResponse;
+import com.cale.demo.excepciones.ErrorResponse;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PrioridadRequest;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseDto;

@@ -1,30 +1,12 @@
 package com.cale.demo.controllers;
 
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.LoginRequest;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.LoginResponse;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.RegisterRequest;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseDto;
-import com.cale.demo.exepciones.CredencialesInvalidasException;
-import com.cale.demo.exepciones.RecursoYaExisteException;
 import com.cale.demo.infrastructure.adapter.in.web.AuthController;
-import com.cale.demo.security.JwtAuthenticationFilter;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.data.jpa.mapping.JpaMetamodelMappingContext;
-import org.springframework.http.MediaType;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.MockMvc;
-
-import java.time.LocalDateTime;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @AutoConfigureMockMvc(addFilters = false)
 @WebMvcTest(controllers = AuthController.class)

@@ -1,4 +1,4 @@
-package com.cale.demo.exepciones;
+package com.cale.demo.excepciones;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

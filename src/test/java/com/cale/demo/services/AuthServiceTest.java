@@ -1,27 +1,11 @@
 package com.cale.demo.services;
 
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.LoginRequest;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.RegisterRequest;
-import com.cale.demo.exepciones.CredencialesInvalidasException;
-import com.cale.demo.exepciones.RecursoYaExisteException;
-import com.cale.demo.domain.Rol;
-import com.cale.demo.domain.Usuario;
-import com.cale.demo.security.JwtService;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.crypto.password.PasswordEncoder;
-
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class AuthServiceTest {
