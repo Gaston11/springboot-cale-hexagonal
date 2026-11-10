@@ -25,12 +25,19 @@ public class ActualizarComentarioService implements ActualizarComentarioUseCase 
 
     @Override
     public Comentario editarComentario(long id, ComentarioRequestDto comentarioRequestDto, String email) {
-        Optional<Usuario> usuarioActual = usuarioRepositoryPort.obtenerUsuarioPorMail(email);
+        Usuario usuarioActual = usuarioRepositoryPort.obtenerUsuarioPorMail(email)
+                .orElseThrow(() -> new NoAutorizadoException(
+                        "Usuario no encontrado"
+                ));
         Usuario usuarioDeComentario = comentarioRepositoryPort.obtenerUsuario(id);
 
-        if (!usuarioActual.get().getId().equals(usuarioDeComentario.getId()) &&
-            usuarioActual.get().getRol() != Rol.ADMIN) {
-            throw new NoAutorizadoException("No autorizado a editar comentario");
+        boolean esPropietario = usuarioActual.getId().equals(usuarioDeComentario.getId());
+        boolean esAdmin = usuarioActual.getRol() == Rol.ADMIN;
+
+        if (!esPropietario && !esAdmin) {
+            throw new NoAutorizadoException(
+                    "No autorizado a editar comentario"
+            );
         }
 
         return this.comentarioRepositoryPort.editarComentario(comentarioRequestDto,id);

@@ -71,12 +71,42 @@ public class PostRepositoryAdapter implements PostRepositoryPort {
 
     @Override
     public Page<Post> findByTituloContainingIgnoreCase(Pageable pageable, String titulo) {
-        return null;
+
+        Page<PostJPAEntity> postPage =
+                postRepository.findByTituloContainingIgnoreCase(titulo, pageable);
+
+        return postPage.map(entity -> {
+            Post post = new Post(
+                    entity.getTitulo(),
+                    entity.getDescripcion(),
+                    convertirUsuarioJPAEntityAUsuario(entity.getUsuario()),
+                    convertirCategoriasJPAEntityACategoria(entity.getCategorias())
+            );
+
+            post.setId(entity.getId());
+
+            return post;
+        });
     }
 
     @Override
     public Page<Post> findByUsuarioId(Pageable pageable, Long usuarioId) {
-        return null;
+
+        Page<PostJPAEntity> postPage =
+                postRepository.findByUsuarioId(usuarioId, pageable);
+
+        return postPage.map(entity -> {
+            Post post = new Post(
+                    entity.getTitulo(),
+                    entity.getDescripcion(),
+                    convertirUsuarioJPAEntityAUsuario(entity.getUsuario()),
+                    convertirCategoriasJPAEntityACategoria(entity.getCategorias())
+            );
+
+            post.setId(entity.getId());
+
+            return post;
+        });
     }
 
     @Override
@@ -88,6 +118,7 @@ public class PostRepositoryAdapter implements PostRepositoryPort {
                     postJPAEntity.getDescripcion(),
                     this.convertirUsuarioJPAEntityAUsuario(postJPAEntity.getUsuario()),
                     this.convertirCategoriasJPAEntityACategoria(postJPAEntity.getCategorias()));
+            post.setId( postJPAEntity.getId());
             return post;
         });
         return postPage;
@@ -106,11 +137,13 @@ public class PostRepositoryAdapter implements PostRepositoryPort {
         Set<Categoria> categorias = new HashSet<>();
         Set<CategoriaJPAEntity> categoriasEntity = postJPAEntity.getCategorias();
         for (CategoriaJPAEntity categoriaEntity : categoriasEntity) {
-            categorias.add(new Categoria(categoriaEntity.getNombre()));
+            categorias.add(new Categoria(categoriaEntity.getId(),categoriaEntity.getNombre()));
         }
 
-        return new Post(postJPAEntity.getTitulo(),postJPAEntity.getDescripcion(),
+        Post post = new Post(postJPAEntity.getTitulo(),postJPAEntity.getDescripcion(),
                 usuario,categorias);
+        post.setId(postJPAEntity.getId());
+        return post;
     }
 
     @Override
@@ -125,16 +158,29 @@ public class PostRepositoryAdapter implements PostRepositoryPort {
 
     @Override
     public Post actualizarPost(Post post) {
-        UsuarioJPAEntity usuarioJPAEntity = this.usuarioRepository.getReferenceById(post.getUsuario().getId());
-        Set<CategoriaJPAEntity> categorias = this.postRepository.getReferenceById(post.getId()).getCategorias();
-        PostJPAEntity postJPAEntity = new PostJPAEntity();
-        postJPAEntity.setId(post.getId());
-        postJPAEntity.setTitulo(post.getTitulo());
-        postJPAEntity.setDescripcion(post.getDescripcion());
-        postJPAEntity.setUsuario(usuarioJPAEntity);
-        postJPAEntity.setCategorias(categorias);
-        return this.convertirPostJPAEntityAPost(postRepository.save(postJPAEntity),post.getUsuario(),
-                this.convertirCategoriasJPAEntityACategoria(categorias));
+
+        UsuarioJPAEntity usuarioJPAEntity =
+                usuarioRepository.getReferenceById(post.getUsuario().getId());
+
+        Set<CategoriaJPAEntity> categorias = post.getCategorias().stream()
+                .map(categoria ->
+                        categoriaRepository.getReferenceById(categoria.getId()))
+                .collect(Collectors.toSet());
+
+        PostJPAEntity entity = new PostJPAEntity();
+        entity.setId(post.getId());
+        entity.setTitulo(post.getTitulo());
+        entity.setDescripcion(post.getDescripcion());
+        entity.setUsuario(usuarioJPAEntity);
+        entity.setCategorias(categorias);
+
+        PostJPAEntity postActualizado = postRepository.save(entity);
+
+        return convertirPostJPAEntityAPost(
+                postActualizado,
+                post.getUsuario(),
+                post.getCategorias()
+        );
     }
 
     @Override
@@ -144,12 +190,15 @@ public class PostRepositoryAdapter implements PostRepositoryPort {
         ComentarioJPAEntity comentarioJPAEntity = new ComentarioJPAEntity();
         comentarioJPAEntity.setComentario(comentarioRequestDto.getComentario());
         comentarioJPAEntity.setPost(postJPAEntity);
-        comentarioJPAEntity.setUsuario(postJPAEntity.getUsuario());
+        UsuarioJPAEntity usuarioEntity =
+                usuarioRepository.getReferenceById(usuario.getId());
+
+        comentarioJPAEntity.setUsuario(usuarioEntity);
 
         Set<CategoriaJPAEntity> categoriasJPAEntity = postJPAEntity.getCategorias();
         Set<Categoria> categorias = new HashSet<Categoria>();
         for (CategoriaJPAEntity categoriaJPAEntity : categoriasJPAEntity) {
-            Categoria categoria = new Categoria(categoriaJPAEntity.getNombre());
+            Categoria categoria = new Categoria(categoriaJPAEntity.getId(),categoriaJPAEntity.getNombre());
             categorias.add(categoria);
         }
 
@@ -176,24 +225,29 @@ public class PostRepositoryAdapter implements PostRepositoryPort {
         Set<CategoriaJPAEntity> categoriasJPAEntity = postJPAEntity.getCategorias();
         Set<Categoria> categorias = new HashSet<Categoria>();
         for (CategoriaJPAEntity categoriaJPAEntity : categoriasJPAEntity) {
-            Categoria categoria = new Categoria(categoriaJPAEntity.getNombre());
+            Categoria categoria = new Categoria(categoriaJPAEntity.getId(),categoriaJPAEntity.getNombre());
             categorias.add(categoria);
         }
         Post post = new Post(postJPAEntity.getTitulo(),postJPAEntity.getDescripcion(),
                 usuario,categorias);
 
-
         List<ComentarioJPAEntity> comentarioJPAEntityList = this.comentarioRepository.findByPostId(id);
 
         List<Comentario> comentarioList = new ArrayList<>();
 
-        for (ComentarioJPAEntity comentarioJPAEntity: comentarioJPAEntityList){
-            UsuarioJPAEntity userJPAEntity = postJPAEntity.getUsuario();
-            Usuario user = new Usuario(userJPAEntity.getId(),userJPAEntity.getNombre(),userJPAEntity.getEmail(),
-                    userJPAEntity.getPrioridad(),userJPAEntity.getApellido());
+        for (ComentarioJPAEntity comentarioJPAEntity : comentarioJPAEntityList) {
 
-            Comentario comentario = new Comentario(comentarioJPAEntity.getId(),
-                    comentarioJPAEntity.getComentario(),user,post);
+            Usuario user = convertirUsuarioJPAEntityAUsuario(
+                    comentarioJPAEntity.getUsuario()
+            );
+
+            Comentario comentario = new Comentario(
+                    comentarioJPAEntity.getId(),
+                    comentarioJPAEntity.getComentario(),
+                    user,
+                    post
+            );
+
             comentarioList.add(comentario);
         }
 
@@ -210,13 +264,15 @@ public class PostRepositoryAdapter implements PostRepositoryPort {
     private Set<Categoria> convertirCategoriasJPAEntityACategoria(Set<CategoriaJPAEntity> categoriasJPAEntity) {
         Set<Categoria> categorias =  new HashSet<>();
         for (CategoriaJPAEntity entity : categoriasJPAEntity) {
-            categorias.add(new Categoria(entity.getNombre()));
+            categorias.add(new Categoria(entity.getId(), entity.getNombre()));
         }
         return categorias;
     }
 
     private Post convertirPostJPAEntityAPost(PostJPAEntity postJPAEntity, Usuario usuario, Set<Categoria> categorias) {
-        return new Post(postJPAEntity.getTitulo(),postJPAEntity.getDescripcion(),
+        Post post =  new Post(postJPAEntity.getTitulo(),postJPAEntity.getDescripcion(),
                 usuario,categorias);
+        post.setId(postJPAEntity.getId());
+        return post;
     }
 }

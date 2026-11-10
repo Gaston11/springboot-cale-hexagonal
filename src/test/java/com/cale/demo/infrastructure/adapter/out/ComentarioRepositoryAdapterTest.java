@@ -1,0 +1,192 @@
+package com.cale.demo.infrastructure.adapter.out;
+
+import com.cale.demo.domain.Comentario;
+import com.cale.demo.domain.Usuario;
+import com.cale.demo.excepciones.RecursoNoEncontradoException;
+import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
+import com.cale.demo.infrastructure.persistence.entity.comentario.ComentarioJPAEntity;
+import com.cale.demo.infrastructure.persistence.entity.comentario.SpringDataComentarioRepository;
+import com.cale.demo.infrastructure.persistence.entity.post.PostJPAEntity;
+import com.cale.demo.infrastructure.persistence.entity.post.SpringDataPostRepository;
+import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuarioRepository;
+
+import com.cale.demo.infrastructure.persistence.entity.usuario.UsuarioJPAEntity;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Optional;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class ComentarioRepositoryAdapterTest {
+
+    @Mock
+    private SpringDataComentarioRepository comentarioRepository;
+
+    @Mock
+    private SpringDataPostRepository postRepository;
+
+    @Mock
+    private SpringDataUsuarioRepository usuarioRepository;
+
+    @InjectMocks
+    private ComentarioRepositoryAdapter adapter;
+
+    @Test
+    void deberiaEliminarComentarioCorrectamente() {
+
+        when(comentarioRepository.existsById(1L))
+                .thenReturn(true);
+
+        adapter.eliminarComentario(1L);
+
+        verify(comentarioRepository).existsById(1L);
+        verify(comentarioRepository).deleteById(1L);
+    }
+
+    @Test
+    void deberiaLanzarExcepcionAlEliminarComentarioInexistente() {
+
+        when(comentarioRepository.existsById(99L))
+                .thenReturn(false);
+
+        assertThrows(
+                RecursoNoEncontradoException.class,
+                () -> adapter.eliminarComentario(99L)
+        );
+
+        verify(comentarioRepository).existsById(99L);
+        verify(comentarioRepository, never()).deleteById(anyLong());
+    }
+
+    @Test
+    void deberiaEditarComentarioCorrectamente() {
+
+        UsuarioJPAEntity pedro = new UsuarioJPAEntity();
+        pedro.setId(2L);
+        pedro.setNombre("Pedro");
+        pedro.setApellido("Gomez");
+        pedro.setEmail("pedro@mail.com");
+        pedro.setPrioridad(10);
+
+        UsuarioJPAEntity juan = new UsuarioJPAEntity();
+        juan.setId(1L);
+        juan.setNombre("Juan");
+        juan.setApellido("Perez");
+        juan.setEmail("juan@mail.com");
+        juan.setPrioridad(10);
+
+        PostJPAEntity post = new PostJPAEntity();
+        post.setId(10L);
+        post.setTitulo("Post de Juan");
+        post.setDescripcion("Contenido");
+        post.setUsuario(juan);
+        post.setCategorias(Set.of());
+
+        ComentarioJPAEntity comentarioEntity = new ComentarioJPAEntity();
+        comentarioEntity.setId(50L);
+        comentarioEntity.setComentario("Comentario original");
+        comentarioEntity.setUsuario(pedro);
+        comentarioEntity.setPost(post);
+
+        ComentarioRequestDto dto = new ComentarioRequestDto();
+        dto.setComentario("Comentario actualizado");
+
+        when(comentarioRepository.existsById(50L)).thenReturn(true);
+        when(comentarioRepository.findById(50L))
+                .thenReturn(Optional.of(comentarioEntity));
+        when(comentarioRepository.save(any(ComentarioJPAEntity.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        when(usuarioRepository.getReferenceById(2L)).thenReturn(pedro);
+        when(postRepository.getReferenceById(10L)).thenReturn(post);
+
+        Comentario resultado = adapter.editarComentario(dto, 50L);
+
+        assertEquals(50L, resultado.getId());
+        assertEquals("Comentario actualizado", resultado.getComentario());
+
+        assertEquals(2L, resultado.getUsuario().getId());
+        assertEquals("Pedro", resultado.getUsuario().getNombre());
+
+        assertEquals("Post de Juan", resultado.getPost().getTitulo());
+        assertEquals(1L, resultado.getPost().getUsuario().getId());
+
+        verify(comentarioRepository).existsById(50L);
+        verify(comentarioRepository).findById(50L);
+        verify(comentarioRepository).save(comentarioEntity);
+        verify(usuarioRepository).getReferenceById(2L);
+        verify(postRepository).getReferenceById(10L);
+    }
+
+    @Test
+    void deberiaLanzarExcepcionAlEditarComentarioInexistente() {
+
+        ComentarioRequestDto dto = new ComentarioRequestDto();
+        dto.setComentario("Nuevo texto");
+
+        when(comentarioRepository.existsById(99L))
+                .thenReturn(false);
+
+        assertThrows(
+                RecursoNoEncontradoException.class,
+                () -> adapter.editarComentario(dto, 99L)
+        );
+
+        verify(comentarioRepository).existsById(99L);
+        verify(comentarioRepository, never()).findById(anyLong());
+        verify(comentarioRepository, never()).save(any());
+    }
+
+    @Test
+    void deberiaObtenerUsuarioDelComentarioCorrectamente() {
+
+        UsuarioJPAEntity usuario = new UsuarioJPAEntity();
+        usuario.setId(2L);
+        usuario.setNombre("Pedro");
+        usuario.setApellido("Gomez");
+        usuario.setEmail("pedro@mail.com");
+        usuario.setPrioridad(10);
+
+        ComentarioJPAEntity comentario = new ComentarioJPAEntity();
+        comentario.setId(50L);
+        comentario.setComentario("Excelente publicación");
+        comentario.setUsuario(usuario);
+
+        when(comentarioRepository.existsById(50L)).thenReturn(true);
+        when(comentarioRepository.findById(50L))
+                .thenReturn(Optional.of(comentario));
+
+        Usuario resultado = adapter.obtenerUsuario(50L);
+
+        assertNotNull(resultado);
+        assertEquals(2L, resultado.getId());
+        assertEquals("Pedro", resultado.getNombre());
+        assertEquals("Gomez", resultado.getApellido());
+        assertEquals("pedro@mail.com", resultado.getEmail());
+        assertEquals(10, resultado.getPrioridad());
+
+        verify(comentarioRepository).existsById(50L);
+        verify(comentarioRepository).findById(50L);
+    }
+
+    @Test
+    void deberiaLanzarExcepcionCuandoComentarioNoExisteAlObtenerUsuario() {
+
+        when(comentarioRepository.existsById(99L)).thenReturn(false);
+
+        assertThrows(
+                RecursoNoEncontradoException.class,
+                () -> adapter.obtenerUsuario(99L)
+        );
+
+        verify(comentarioRepository).existsById(99L);
+        verify(comentarioRepository, never()).findById(anyLong());
+    }
+}

@@ -34,8 +34,8 @@ public class CategoriaRepositoryAdapter implements CategoriaRepositoryPort {
 
     @Override
     public Optional<Categoria> buscarPorId(Long id) {
-        Optional<CategoriaJPAEntity> categoriaJPAEntity = this.springDataCategoriaRepository.findById(id);
-        return Optional.ofNullable(new Categoria(categoriaJPAEntity.get().getNombre()));
+        return springDataCategoriaRepository.findById(id)
+                .map(entity -> new Categoria(entity.getNombre()));
     }
 
     @Override
