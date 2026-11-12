@@ -6,6 +6,7 @@ import com.cale.demo.application.port.in.categoria.ObtenerCategoriaUseCase;
 import com.cale.demo.application.port.in.categoria.ObtenerCategoriasUseCase;
 import com.cale.demo.domain.Categoria;
 import com.cale.demo.excepciones.ErrorResponse;
+import com.cale.demo.infrastructure.adapter.in.web.dto.request.CategoriaRequestDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -13,6 +14,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -75,9 +77,16 @@ public class CategoriaController {
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Categoria guardarCategoria(@RequestBody Categoria categoria, Authentication authentication){
+    public Categoria guardarCategoria(
+            @Valid @RequestBody CategoriaRequestDto categoriaRequestDto,
+            Authentication authentication) {
+
         String email = authentication.getName();
-        return crearCategoriaUseCase.create(categoria.getNombre(), email);
+
+        return crearCategoriaUseCase.create(
+                categoriaRequestDto.getNombre(),
+                email
+        );
     }
 
     @Operation(
