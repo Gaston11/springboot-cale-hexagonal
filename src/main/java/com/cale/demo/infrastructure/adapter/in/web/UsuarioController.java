@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -170,7 +171,7 @@ public class UsuarioController {
     })
 
     @PatchMapping(path = "/{id}/prioridad")
-    public UsuarioResponseDto updatePrioridadDeUsuarioPorId(@PathVariable("id") Long id, @RequestBody PrioridadRequest prioridad, Authentication authentication){
+    public UsuarioResponseDto updatePrioridadDeUsuarioPorId(@PathVariable("id") Long id, @Valid @RequestBody PrioridadRequest prioridad, Authentication authentication){
         String email = authentication.getName();
         return this.actualizarPrioridadUseCase.actualizarPrioridad(id,prioridad,email);
     }
