@@ -1,6 +1,8 @@
 
 package com.cale.demo.infrastructure.adapter.in.web;
 
+import com.cale.demo.application.pagination.PageQuery;
+import com.cale.demo.application.pagination.PageResult;
 import com.cale.demo.application.port.in.post.*;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Categoria;
@@ -10,8 +12,6 @@ import com.cale.demo.domain.Usuario;
 import com.cale.demo.excepciones.GlobalExceptionHandler;
 import com.cale.demo.excepciones.NoAutorizadoException;
 import com.cale.demo.excepciones.RecursoNoEncontradoException;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
 import com.cale.demo.infrastructure.adapter.in.web.mapper.PostWebMapper;
 import com.cale.demo.security.JwtService;
 import org.junit.jupiter.api.Test;
@@ -19,9 +19,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.mapping.JpaMetamodelMappingContext;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -103,13 +100,19 @@ class PostControllerTest {
         post.setId(100L);
 
         // Creamos una página simulada
-        Page<Post> pagina = new PageImpl<>(List.of(post));
+        PageResult<Post> pageResult = new PageResult<>(
+                List.of(post),
+                0,
+                10,
+                0L,
+                0
+        );
 
         when(obtenerPostsUseCase.obtenerPosts(
-                any(Pageable.class),
+                any(PageQuery.class),
                 isNull(),
                 isNull()
-        )).thenReturn(pagina);
+        )).thenReturn(pageResult);
 
         // Act & Assert
         mockMvc.perform(get("/post"))
@@ -127,7 +130,7 @@ class PostControllerTest {
 
         // Verificamos que se haya invocado el caso de uso
         verify(obtenerPostsUseCase).obtenerPosts(
-                any(Pageable.class),
+                any(PageQuery.class),
                 isNull(),
                 isNull()
         );
@@ -137,11 +140,21 @@ class PostControllerTest {
     void obtenerPostsPermiteFiltrarPorTituloYUsuario() throws Exception {
 
         // Arrange
+        PageQuery pageQuery = new PageQuery(0, 10);
+
+        PageResult<Post> pageResult = new PageResult<>(
+                List.of(),
+                0,
+                10,
+                0L,
+                0
+        );
+
         when(obtenerPostsUseCase.obtenerPosts(
-                any(Pageable.class),
+                any(PageQuery.class),
                 eq("Java"),
                 eq(10L)
-        )).thenReturn(Page.empty());
+        )).thenReturn(pageResult);
 
         // Act & Assert
         mockMvc.perform(get("/post")
@@ -151,7 +164,7 @@ class PostControllerTest {
                 .andExpect(jsonPath("$.contenido").isEmpty());
 
         verify(obtenerPostsUseCase).obtenerPosts(
-                any(Pageable.class),
+                any(PageQuery.class),
                 eq("Java"),
                 eq(10L)
         );
@@ -373,7 +386,7 @@ class PostControllerTest {
         postActualizado.setId(100L);
 
         when(actualizarPostUseCase.actualizarPost(
-                any(PostRequestDto.class),
+                any(ActualizarPostCommand.class),
                 eq(100L),
                 eq("pedro@email.com")
         )).thenReturn(postActualizado);
@@ -406,7 +419,7 @@ class PostControllerTest {
                 .andExpect(jsonPath("$.nombreCategorias.length()").value(2));
 
         verify(actualizarPostUseCase).actualizarPost(
-                any(PostRequestDto.class),
+                any(ActualizarPostCommand.class),
                 eq(100L),
                 eq("pedro@email.com")
         );
@@ -422,7 +435,7 @@ class PostControllerTest {
         ))
                 .when(actualizarPostUseCase)
                 .actualizarPost(
-                        any(PostRequestDto.class),
+                        any(ActualizarPostCommand.class),
                         eq(100L),
                         eq("pedro@email.com")
                 );
@@ -448,7 +461,7 @@ class PostControllerTest {
                 .andExpect(jsonPath("$.status").value(403));
 
         verify(actualizarPostUseCase).actualizarPost(
-                any(PostRequestDto.class),
+                any(ActualizarPostCommand.class),
                 eq(100L),
                 eq("pedro@email.com")
         );
@@ -484,7 +497,7 @@ class PostControllerTest {
 
         when(crearComentarioUseCase.crearComentario(
                 eq(100L),
-                any(ComentarioRequestDto.class),
+                any(CrearComentarioCommand.class),
                 eq("pedro@email.com")
         )).thenReturn(comentario);
 
@@ -510,7 +523,7 @@ class PostControllerTest {
 
         verify(crearComentarioUseCase).crearComentario(
                 eq(100L),
-                any(ComentarioRequestDto.class),
+                any(CrearComentarioCommand.class),
                 eq("pedro@email.com")
         );
     }
@@ -522,7 +535,7 @@ class PostControllerTest {
         // Arrange
         when(crearComentarioUseCase.crearComentario(
                 eq(999L),
-                any(ComentarioRequestDto.class),
+                any(CrearComentarioCommand.class),
                 eq("pedro@email.com")
         )).thenThrow(new RecursoNoEncontradoException(
                 "Post no encontrado"
@@ -550,7 +563,7 @@ class PostControllerTest {
 
         verify(crearComentarioUseCase).crearComentario(
                 eq(999L),
-                any(ComentarioRequestDto.class),
+                any(CrearComentarioCommand.class),
                 eq("pedro@email.com")
         );
     }

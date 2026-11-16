@@ -1,5 +1,9 @@
 package com.cale.demo.hexagonal.application;
 
+import com.cale.demo.application.pagination.PageQuery;
+import com.cale.demo.application.pagination.PageResult;
+import com.cale.demo.application.port.in.post.ActualizarPostCommand;
+import com.cale.demo.application.port.in.post.CrearComentarioCommand;
 import com.cale.demo.application.port.in.post.CrearPostCommand;
 import com.cale.demo.application.port.out.categoria.CategoriaRepositoryPort;
 import com.cale.demo.application.port.out.comentario.ComentarioRepositoryPort;
@@ -9,8 +13,6 @@ import com.cale.demo.application.service.post.*;
 import com.cale.demo.domain.*;
 import com.cale.demo.excepciones.NoAutorizadoException;
 import com.cale.demo.excepciones.RecursoNoEncontradoException;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
 import com.cale.demo.infrastructure.adapter.out.PostRepositoryAdapter;
 import com.cale.demo.infrastructure.persistence.entity.categoria.SpringDataCategoriaRepository;
 import com.cale.demo.infrastructure.persistence.entity.comentario.SpringDataComentarioRepository;
@@ -19,10 +21,6 @@ import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuario
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 
 import java.util.*;
 
@@ -78,23 +76,28 @@ public class PostServiceTest {
         Post post = new Post("titulo","descripción",usuario,categorias);
         post.setId(1L);
 
-        Pageable pageable = PageRequest.of(0, 1);
+        PageQuery pageQuery = new PageQuery(0, 10);
 
-        Page<Post> pagina =
-                new PageImpl<>(List.of(post), pageable, 1);
+        PageResult<Post> pageResult = new PageResult<>(
+                List.of(post),
+                0,
+                10,
+                1L,
+                1
+        );
 
-        when(postRepositoryPort.findAll(pageable)).thenReturn(pagina);
-        Page<Post> resultado =
-                postService.obtenerPosts(pageable, null, null);
+        when(postRepositoryPort.findAll(pageQuery)).thenReturn(pageResult);
+        PageResult<Post> resultado =
+                postService.obtenerPosts(pageQuery, null, null);
 
         Assertions.assertEquals(1, resultado.getTotalElements());
         Assertions.assertEquals(1, resultado.getTotalPages());
 
-        Assertions.assertEquals(1L, resultado.iterator().next().getId());
-        Assertions.assertEquals("titulo", resultado.iterator().next().getTitulo());
-        Assertions.assertEquals("descripción", resultado.iterator().next().getDescripcion());
+        Assertions.assertEquals(1L, resultado.getContent().get(0).getId());
+        Assertions.assertEquals("titulo", resultado.getContent().get(0).getTitulo());
+        Assertions.assertEquals("descripción", resultado.getContent().get(0).getDescripcion());
 
-        verify(postRepositoryPort).findAll(pageable);
+        verify(postRepositoryPort).findAll(pageQuery);
 
     }
 
@@ -111,28 +114,31 @@ public class PostServiceTest {
         Post post = new Post("titulo","descripción",usuario,categorias);
         post.setId(1L);
 
-        Pageable pageable = PageRequest.of(0, 1);
+        PageQuery pageQuery = new PageQuery(0, 10);
 
-        Page<Post> pagina =
-                new PageImpl<>(List.of(post), pageable, 1);
-
-        when(postRepositoryPort.findByUsuarioId(pageable, 10L))
-                .thenReturn(pagina);
-
-        Assertions.assertDoesNotThrow(
-                () -> postService.obtenerPosts(pageable, null, 10L)
+        PageResult<Post> pageResult = new PageResult<>(
+                List.of(),
+                0,
+                10,
+                0L,
+                0
         );
 
-        verify(postRepositoryPort).findByUsuarioId(pageable, 10L);
-        verify(postRepositoryPort, never()).findByTituloContainingIgnoreCase(any(Pageable.class), anyString());
+        when(postRepositoryPort.findByUsuarioId(pageQuery, 10L))
+                .thenReturn(pageResult);
+
+        Assertions.assertDoesNotThrow(
+                () -> postService.obtenerPosts(pageQuery, null, 10L)
+        );
+
+        verify(postRepositoryPort).findByUsuarioId(pageQuery, 10L);
+        verify(postRepositoryPort, never()).findByTituloContainingIgnoreCase(any(), anyString());
     }
 
     @Test
     void obtenerPostsDebeDarPrioridadAlFiltroPorTitulo() {
         PostRepositoryPort postRepositoryPort = Mockito.mock(PostRepositoryPort.class);
         ObtenerPostsService postService = new ObtenerPostsService(postRepositoryPort);
-
-        Pageable pageable = PageRequest.of(0, 1);
 
         Usuario usuario = new Usuario(10L,"Usuario","mail@mail.com",1,"prueba");
         Categoria categoria = new Categoria("java");
@@ -142,25 +148,32 @@ public class PostServiceTest {
         Post post = new Post("titulo","descripción",usuario,categorias);
         post.setId(1L);
 
-        Page<Post> pagina =
-                new PageImpl<>(List.of(post), pageable, 1);
+        PageQuery pageQuery = new PageQuery(0, 10);
 
-        when(postRepositoryPort.findByTituloContainingIgnoreCase(pageable, "titulo"))
-                .thenReturn(pagina);
+        PageResult<Post> pageResult = new PageResult<>(
+                List.of(post),
+                0,
+                10,
+                1L,
+                1
+        );
 
-        Page<Post> resultado =
-                postService.obtenerPosts(pageable, "titulo", 10L);
+        when(postRepositoryPort.findByTituloContainingIgnoreCase(pageQuery, "titulo"))
+                .thenReturn(pageResult);
+
+        PageResult<Post> resultado =
+                postService.obtenerPosts(pageQuery, "titulo", 10L);
 
         Assertions.assertEquals(1, resultado.getTotalElements());
 
         verify(postRepositoryPort)
-                .findByTituloContainingIgnoreCase(pageable, "titulo");
+                .findByTituloContainingIgnoreCase(pageQuery, "titulo");
 
         verify(postRepositoryPort, never())
-                .findByUsuarioId(any(Pageable.class), anyLong());
+                .findByUsuarioId(any(), anyLong());
 
         verify(postRepositoryPort, never())
-                .findAll(any(Pageable.class));
+                .findAll(any(PageQuery.class));
     }
 
     @Test
@@ -317,13 +330,12 @@ public class PostServiceTest {
         categorias.add(categoria2);
         Post postActualizado = new Post("titulo Actualizado","descripción Actualizada",usuario,categorias);
 
-        PostRequestDto postRequestDto = new PostRequestDto();
-        postRequestDto.setTitulo("titulo Actualizado");
-        postRequestDto.setDescripcion("descripción Actualizada");
         Set<Long> categoriasActualizada = new HashSet<>();
         categoriasActualizada.add(1L);
         categoriasActualizada.add(2L);
-        postRequestDto.setCategoriaIds(categoriasActualizada);
+
+        ActualizarPostCommand actualizarPostCommand = new ActualizarPostCommand("titulo Actualizado","descripción Actualizada",
+                categoriasActualizada);
 
         when(postRepositoryPort.findPostById(1L)).thenReturn(post);
         when(postRepositoryPort.actualizarPost(post)).thenReturn(postActualizado);
@@ -331,7 +343,7 @@ public class PostServiceTest {
         when(categoriaRepositoryPort.buscarPorId(1L)).thenReturn(Optional.of(categoria));
         when(categoriaRepositoryPort.buscarPorId(2L)).thenReturn(Optional.of(categoria2));
 
-        Post postResponse = postService.actualizarPost(postRequestDto,1L,"mail@mail.com");
+        Post postResponse = postService.actualizarPost(actualizarPostCommand,1L,"mail@mail.com");
 
         Assertions.assertEquals("titulo Actualizado", postResponse.getTitulo());
         Assertions.assertEquals("descripción Actualizada", postResponse.getDescripcion());
@@ -360,12 +372,10 @@ public class PostServiceTest {
         Post post = new Post("titulo","descripción",usuario,categorias);
         post.setId(1L);
 
-        PostRequestDto postRequestDto = new PostRequestDto();
-        postRequestDto.setTitulo("titulo Actualizado");
-        postRequestDto.setDescripcion("descripción Actualizada");
         Set<Long> categoriasActualizada = new HashSet<>();
         categoriasActualizada.add(1L);
-        postRequestDto.setCategoriaIds(categoriasActualizada);
+        ActualizarPostCommand actualizarPostCommand = new ActualizarPostCommand("titulo Actualizado","descripción Actualizada",
+                categoriasActualizada);
 
         when(postRepositoryPort.findPostById(1L)).thenReturn(post);
         when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(Optional.of(usuario));
@@ -374,7 +384,7 @@ public class PostServiceTest {
         when(categoriaRepositoryPort.buscarPorId(2L)).thenReturn(Optional.of(categoria2));
 
         Assertions.assertThrows( NoAutorizadoException.class ,
-                ()-> postService.actualizarPost(postRequestDto,1L,"ajeno@mail.com"));
+                ()-> postService.actualizarPost(actualizarPostCommand,1L,"ajeno@mail.com"));
 
         verify(postRepositoryPort,never()).actualizarPost(post);
     }
@@ -402,12 +412,10 @@ public class PostServiceTest {
         categorias.remove(categoria2);
         Post postActualizado = new Post("titulo Actualizado","descripción Actualizada",usuario,categorias);
 
-        PostRequestDto postRequestDto = new PostRequestDto();
-        postRequestDto.setTitulo("titulo Actualizado");
-        postRequestDto.setDescripcion("descripción Actualizada");
         Set<Long> categoriasActualizada = new HashSet<>();
         categoriasActualizada.add(1L);
-        postRequestDto.setCategoriaIds(categoriasActualizada);
+        ActualizarPostCommand actualizarPostCommand = new ActualizarPostCommand("titulo Actualizado","descripción Actualizada",
+                categoriasActualizada);
 
         when(postRepositoryPort.findPostById(1L)).thenReturn(post);
         when(postRepositoryPort.actualizarPost(post)).thenReturn(postActualizado);
@@ -416,7 +424,7 @@ public class PostServiceTest {
         when(categoriaRepositoryPort.buscarPorId(1L)).thenReturn(Optional.of(categoria));
         when(categoriaRepositoryPort.buscarPorId(2L)).thenReturn(Optional.of(categoria2));
 
-        Post postResponse = postService.actualizarPost(postRequestDto,1L,"ajeno@mail.com");
+        Post postResponse = postService.actualizarPost(actualizarPostCommand,1L,"ajeno@mail.com");
 
         Assertions.assertEquals("titulo Actualizado", postResponse.getTitulo());
         Assertions.assertEquals("descripción Actualizada", postResponse.getDescripcion());
@@ -440,16 +448,15 @@ public class PostServiceTest {
         Post post = new Post("titulo","descripción",usuario,categorias);
         post.setId(1L);
 
-        ComentarioRequestDto comentarioRequestDto = new ComentarioRequestDto();
-        comentarioRequestDto.setComentario("Muy bueno!!!");
+        CrearComentarioCommand crearComentarioCommand = new CrearComentarioCommand("Muy bueno!!!");
 
         Comentario comentario = new Comentario(10L,"Muy bueno!!!",usuario,post);
 
         when(postRepositoryPort.findPostById(1L)).thenReturn(post);
         when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(Optional.of(usuario));
-        when(postRepositoryPort.crearComentario(1L,comentarioRequestDto,usuario)).thenReturn(comentario);
+        when(postRepositoryPort.crearComentario(1L,"Muy bueno!!!",usuario)).thenReturn(comentario);
 
-        Comentario comentarioResponse = crearComentarioService.crearComentario(1L,comentarioRequestDto,"mail@mail.com");
+        Comentario comentarioResponse = crearComentarioService.crearComentario(1L,crearComentarioCommand,"mail@mail.com");
 
         Assertions.assertEquals("Muy bueno!!!",comentarioResponse.getComentario());
 

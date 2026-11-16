@@ -1,8 +1,11 @@
 package com.cale.demo.infrastructure.adapter.in.web.mapper;
 
+import com.cale.demo.application.port.in.post.ActualizarPostCommand;
+import com.cale.demo.application.port.in.post.CrearComentarioCommand;
 import com.cale.demo.application.port.in.post.CrearPostCommand;
 import com.cale.demo.domain.Categoria;
 import com.cale.demo.domain.Post;
+import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.PostResponseDto;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseDto;
@@ -41,5 +44,21 @@ public class PostWebMapper {
         );
 
         return response;
+    }
+
+    public ActualizarPostCommand toActualizarCommand(PostRequestDto dto) {
+        return new ActualizarPostCommand(
+                dto.getTitulo(),
+                dto.getDescripcion(),
+                dto.getCategoriaIds()
+        );
+    }
+
+    public CrearComentarioCommand toCrearComentarioCommand(
+            ComentarioRequestDto dto) {
+
+        return new CrearComentarioCommand(
+                dto.getComentario()
+        );
     }
 }

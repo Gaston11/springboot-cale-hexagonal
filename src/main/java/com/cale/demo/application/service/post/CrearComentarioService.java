@@ -1,15 +1,15 @@
 package com.cale.demo.application.service.post;
 
+import com.cale.demo.application.port.in.post.CrearComentarioCommand;
 import com.cale.demo.application.port.in.post.CrearComentarioUseCase;
 import com.cale.demo.application.port.out.comentario.ComentarioRepositoryPort;
 import com.cale.demo.application.port.out.post.PostRepositoryPort;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
+import com.cale.demo.excepciones.RecursoNoEncontradoException;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
 
 @Service
 public class CrearComentarioService implements CrearComentarioUseCase {
@@ -27,9 +27,20 @@ public class CrearComentarioService implements CrearComentarioUseCase {
     }
 
     @Override
-    public Comentario crearComentario(Long id, ComentarioRequestDto comentarioRequestDto, String email) {
-        Optional<Usuario> usuario = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
+    public Comentario crearComentario(
+            Long id,
+            CrearComentarioCommand command,
+            String email) {
 
-        return this.postRepositoryPort.crearComentario(id, comentarioRequestDto, usuario.get());
+        Usuario usuario = usuarioRepositoryPort
+                .obtenerUsuarioPorMail(email)
+                .orElseThrow(() ->
+                        new RecursoNoEncontradoException("Usuario no encontrado"));
+
+        return postRepositoryPort.crearComentario(
+                id,
+                command.getComentario(),
+                usuario
+        );
     }
 }

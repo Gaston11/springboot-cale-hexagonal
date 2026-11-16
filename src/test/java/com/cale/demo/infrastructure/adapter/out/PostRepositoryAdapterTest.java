@@ -1,6 +1,8 @@
 
 package com.cale.demo.infrastructure.adapter.out;
 
+import com.cale.demo.application.pagination.PageQuery;
+import com.cale.demo.application.pagination.PageResult;
 import com.cale.demo.domain.Categoria;
 import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Post;
@@ -197,6 +199,8 @@ class PostRepositoryAdapterTest {
         postEntity.setUsuario(usuarioEntity);
         postEntity.setCategorias(Set.of(categoriaEntity));
 
+        PageQuery pageQuery = new PageQuery(0, 10);
+
         Pageable pageable = PageRequest.of(0, 10);
 
         Page<PostJPAEntity> paginaJPA =
@@ -206,12 +210,15 @@ class PostRepositoryAdapterTest {
                 .thenReturn(paginaJPA);
 
         // Act
-        Page<Post> resultado = adapter.findAll(pageable);
+        PageResult<Post> resultado = adapter.findAll(pageQuery);
 
         // Assert
         assertEquals(1, resultado.getTotalElements());
-        assertEquals(0, resultado.getNumber());
+        assertEquals(0, resultado.getPage());
         assertEquals(10, resultado.getSize());
+        assertEquals(1, resultado.getTotalPages());
+
+        assertEquals(1, resultado.getContent().size());
 
         Post post = resultado.getContent().get(0);
 
@@ -342,8 +349,8 @@ class PostRepositoryAdapterTest {
         postEntity.setUsuario(juan);
         postEntity.setCategorias(Set.of());
 
-        ComentarioRequestDto dto = new ComentarioRequestDto();
-        dto.setComentario("Excelente publicación");
+        //ComentarioRequestDto dto = new ComentarioRequestDto();
+        //dto.setComentario("Excelente publicación");
 
         ComentarioJPAEntity comentarioGuardado = new ComentarioJPAEntity();
         comentarioGuardado.setId(50L);
@@ -363,7 +370,7 @@ class PostRepositoryAdapterTest {
 
         Comentario resultado = adapter.crearComentario(
                 10L,
-                dto,
+                "Excelente publicación",
                 new Usuario(2L, "Pedro", "pedro@mail.com", 5, "Gomez")
         );
 
@@ -479,16 +486,18 @@ class PostRepositoryAdapterTest {
         postEntity.setUsuario(usuario);
         postEntity.setCategorias(Set.of());
 
+        PageQuery pageQuery = new PageQuery(0, 10);
+
         Pageable pageable = PageRequest.of(0, 10);
 
-        Page<PostJPAEntity> pageEntity =
+        Page<PostJPAEntity> paginaJPA =
                 new PageImpl<>(List.of(postEntity), pageable, 1);
 
         when(postRepository.findByTituloContainingIgnoreCase(
-                "SPRING", pageable)).thenReturn(pageEntity);
+                "SPRING", pageable)).thenReturn(paginaJPA);
 
-        Page<Post> resultado =
-                adapter.findByTituloContainingIgnoreCase(pageable, "SPRING");
+        PageResult<Post> resultado =
+                adapter.findByTituloContainingIgnoreCase(pageQuery, "SPRING");
 
         assertEquals(1, resultado.getTotalElements());
         assertEquals(10L, resultado.getContent().get(0).getId());
@@ -515,15 +524,17 @@ class PostRepositoryAdapterTest {
         postEntity.setUsuario(usuario);
         postEntity.setCategorias(Set.of());
 
+        PageQuery pageQuery = new PageQuery(0, 10);
+
         Pageable pageable = PageRequest.of(0, 10);
 
-        Page<PostJPAEntity> pageEntity =
+        Page<PostJPAEntity> paginaJPA =
                 new PageImpl<>(List.of(postEntity), pageable, 1);
 
         when(postRepository.findByUsuarioId(2L, pageable))
-                .thenReturn(pageEntity);
+                .thenReturn(paginaJPA);
 
-        Page<Post> resultado = adapter.findByUsuarioId(pageable, 2L);
+        PageResult<Post> resultado = adapter.findByUsuarioId(pageQuery, 2L);
 
         assertEquals(1, resultado.getTotalElements());
         assertEquals(20L, resultado.getContent().get(0).getId());

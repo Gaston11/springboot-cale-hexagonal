@@ -1,12 +1,13 @@
 package com.cale.demo.infrastructure.adapter.out;
 
+import com.cale.demo.application.pagination.PageQuery;
+import com.cale.demo.application.pagination.PageResult;
 import com.cale.demo.application.port.out.post.PostRepositoryPort;
 import com.cale.demo.domain.Categoria;
 import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.excepciones.RecursoNoEncontradoException;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
 import com.cale.demo.infrastructure.persistence.entity.categoria.SpringDataCategoriaRepository;
 import com.cale.demo.infrastructure.persistence.entity.comentario.ComentarioJPAEntity;
 import com.cale.demo.infrastructure.persistence.entity.comentario.SpringDataComentarioRepository;
@@ -17,6 +18,7 @@ import com.cale.demo.infrastructure.persistence.entity.usuario.UsuarioJPAEntity;
 import com.cale.demo.infrastructure.persistence.entity.categoria.CategoriaJPAEntity;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
@@ -70,12 +72,19 @@ public class PostRepositoryAdapter implements PostRepositoryPort {
     }
 
     @Override
-    public Page<Post> findByTituloContainingIgnoreCase(Pageable pageable, String titulo) {
+    public PageResult<Post> findByTituloContainingIgnoreCase(
+            PageQuery pageQuery,
+            String titulo) {
+
+        Pageable pageable = PageRequest.of(
+                pageQuery.getPage(),
+                pageQuery.getSize()
+        );
 
         Page<PostJPAEntity> postPage =
                 postRepository.findByTituloContainingIgnoreCase(titulo, pageable);
 
-        return postPage.map(entity -> {
+        List<Post> posts = postPage.map(entity -> {
             Post post = new Post(
                     entity.getTitulo(),
                     entity.getDescripcion(),
@@ -84,18 +93,30 @@ public class PostRepositoryAdapter implements PostRepositoryPort {
             );
 
             post.setId(entity.getId());
-
             return post;
-        });
+        }).getContent();
+
+        return new PageResult<>(
+                posts,
+                postPage.getNumber(),
+                postPage.getSize(),
+                postPage.getTotalElements(),
+                postPage.getTotalPages()
+        );
     }
 
     @Override
-    public Page<Post> findByUsuarioId(Pageable pageable, Long usuarioId) {
+    public PageResult<Post> findByUsuarioId(PageQuery pageQuery, Long usuarioId) {
+
+        Pageable pageable = PageRequest.of(
+                pageQuery.getPage(),
+                pageQuery.getSize()
+        );
 
         Page<PostJPAEntity> postPage =
                 postRepository.findByUsuarioId(usuarioId, pageable);
 
-        return postPage.map(entity -> {
+        List<Post> posts = postPage.map(entity -> {
             Post post = new Post(
                     entity.getTitulo(),
                     entity.getDescripcion(),
@@ -104,24 +125,48 @@ public class PostRepositoryAdapter implements PostRepositoryPort {
             );
 
             post.setId(entity.getId());
-
             return post;
-        });
+        }).getContent();
+
+        return new PageResult<>(
+                posts,
+                postPage.getNumber(),
+                postPage.getSize(),
+                postPage.getTotalElements(),
+                postPage.getTotalPages()
+        );
     }
 
     @Override
-    public Page<Post> findAll(Pageable pageable) {
-        Page<PostJPAEntity> postJPAEntityPage = this.postRepository.findAll(pageable);
+    public PageResult<Post> findAll(PageQuery pageQuery) {
 
-        Page<Post> postPage = postJPAEntityPage.map( postJPAEntity -> {
-            Post post = new Post(postJPAEntity.getTitulo(),
-                    postJPAEntity.getDescripcion(),
-                    this.convertirUsuarioJPAEntityAUsuario(postJPAEntity.getUsuario()),
-                    this.convertirCategoriasJPAEntityACategoria(postJPAEntity.getCategorias()));
-            post.setId( postJPAEntity.getId());
+        Pageable pageable = PageRequest.of(
+                pageQuery.getPage(),
+                pageQuery.getSize()
+        );
+
+        Page<PostJPAEntity> postJPAEntityPage =
+                postRepository.findAll(pageable);
+
+        List<Post> posts = postJPAEntityPage.map(entity -> {
+            Post post = new Post(
+                    entity.getTitulo(),
+                    entity.getDescripcion(),
+                    convertirUsuarioJPAEntityAUsuario(entity.getUsuario()),
+                    convertirCategoriasJPAEntityACategoria(entity.getCategorias())
+            );
+
+            post.setId(entity.getId());
             return post;
-        });
-        return postPage;
+        }).getContent();
+
+        return new PageResult<>(
+                posts,
+                postJPAEntityPage.getNumber(),
+                postJPAEntityPage.getSize(),
+                postJPAEntityPage.getTotalElements(),
+                postJPAEntityPage.getTotalPages()
+        );
     }
 
     @Override
@@ -184,11 +229,11 @@ public class PostRepositoryAdapter implements PostRepositoryPort {
     }
 
     @Override
-    public Comentario crearComentario(Long id,ComentarioRequestDto comentarioRequestDto, Usuario usuario) {
+    public Comentario crearComentario(Long id,String comentario, Usuario usuario) {
         PostJPAEntity postJPAEntity = this.postRepository.getReferenceById(id);
 
         ComentarioJPAEntity comentarioJPAEntity = new ComentarioJPAEntity();
-        comentarioJPAEntity.setComentario(comentarioRequestDto.getComentario());
+        comentarioJPAEntity.setComentario(comentario);
         comentarioJPAEntity.setPost(postJPAEntity);
         UsuarioJPAEntity usuarioEntity =
                 usuarioRepository.getReferenceById(usuario.getId());

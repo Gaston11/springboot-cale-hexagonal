@@ -1,5 +1,7 @@
+
 package com.cale.demo.application.service.post;
 
+import com.cale.demo.application.port.in.post.ActualizarPostCommand;
 import com.cale.demo.application.port.in.post.ActualizarPostUseCase;
 import com.cale.demo.application.port.out.categoria.CategoriaRepositoryPort;
 import com.cale.demo.application.port.out.post.PostRepositoryPort;
@@ -9,47 +11,74 @@ import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.excepciones.NoAutorizadoException;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
+import com.cale.demo.excepciones.RecursoNoEncontradoException;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
-import java.util.Optional;
 import java.util.Set;
 
 @Service
-public class ActualizarPostService implements ActualizarPostUseCase  {
+public class ActualizarPostService implements ActualizarPostUseCase {
 
-    private PostRepositoryPort postRepositoryPort;
-    private UsuarioRepositoryPort usuarioRepositoryPort;
-    private CategoriaRepositoryPort categoriaRepositoryPort;
+    private final PostRepositoryPort postRepositoryPort;
+    private final UsuarioRepositoryPort usuarioRepositoryPort;
+    private final CategoriaRepositoryPort categoriaRepositoryPort;
 
-    public ActualizarPostService(PostRepositoryPort postRepositoryPort, UsuarioRepositoryPort usuarioRepositoryPort,
-                                 CategoriaRepositoryPort categoriaRepositoryPort) {
+    public ActualizarPostService(
+            PostRepositoryPort postRepositoryPort,
+            UsuarioRepositoryPort usuarioRepositoryPort,
+            CategoriaRepositoryPort categoriaRepositoryPort) {
+
         this.postRepositoryPort = postRepositoryPort;
         this.usuarioRepositoryPort = usuarioRepositoryPort;
         this.categoriaRepositoryPort = categoriaRepositoryPort;
     }
 
     @Override
-    public Post actualizarPost(PostRequestDto postRequestDto, Long id, String email) {
-        Post post = this.postRepositoryPort.findPostById(id);
-        Optional<Usuario> usuarioActual = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
+    public Post actualizarPost(
+            ActualizarPostCommand command,
+            Long id,
+            String email) {
 
-        if (!post.getUsuario().getId().equals(usuarioActual.get().getId()) &&
-            (usuarioActual.get().getRol() != Rol.ADMIN)) {
-            throw new NoAutorizadoException("No puedes editar el post con id: " + id);
+        Post post = postRepositoryPort.findPostById(id);
+
+        Usuario usuarioActual = usuarioRepositoryPort
+                .obtenerUsuarioPorMail(email)
+                .orElseThrow(() ->
+                        new RecursoNoEncontradoException("Usuario no encontrado")
+                );
+
+        boolean esPropietario =
+                post.getUsuario().getId().equals(usuarioActual.getId());
+
+        boolean esAdmin = usuarioActual.getRol() == Rol.ADMIN;
+
+        if (!esPropietario && !esAdmin) {
+            throw new NoAutorizadoException(
+                    "No puedes editar el post con id: " + id
+            );
         }
 
-        post.setTitulo(postRequestDto.getTitulo());
-        post.setDescripcion(postRequestDto.getDescripcion());
-        Set<Long> ids = postRequestDto.getCategoriaIds();
+        post.setTitulo(command.getTitulo());
+        post.setDescripcion(command.getDescripcion());
+
         Set<Categoria> categorias = new HashSet<>();
-        for (Long idCategoria : ids){
-            Optional<Categoria> categoriaActual = categoriaRepositoryPort.buscarPorId(idCategoria);
-            categorias.add(categoriaActual.get());
+
+        for (Long categoriaId : command.getCategoriaIds()) {
+
+            Categoria categoria = categoriaRepositoryPort
+                    .buscarPorId(categoriaId)
+                    .orElseThrow(() ->
+                            new RecursoNoEncontradoException(
+                                    "Categoria no encontrada"
+                            )
+                    );
+
+            categorias.add(categoria);
         }
+
         post.setCategorias(categorias);
 
-        return post;
+        return postRepositoryPort.actualizarPost(post);
     }
 }

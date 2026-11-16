@@ -1,11 +1,10 @@
 package com.cale.demo.application.port.out.post;
 
+import com.cale.demo.application.pagination.PageQuery;
+import com.cale.demo.application.pagination.PageResult;
 import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -13,11 +12,17 @@ public interface PostRepositoryPort {
 
     Post createPost(Post post);
 
-    Page<Post> findByTituloContainingIgnoreCase(Pageable pageable, String titulo);
+    PageResult<Post> findByTituloContainingIgnoreCase(
+            PageQuery pageQuery,
+            String titulo
+    );
 
-    Page<Post> findByUsuarioId(Pageable pageable, Long usuarioId);
+    PageResult<Post> findByUsuarioId(
+            PageQuery pageQuery,
+            Long usuarioId
+    );
 
-    Page<Post> findAll(Pageable pageable);
+    PageResult<Post> findAll(PageQuery pageQuery);
 
     Post findPostById(Long id);
 
@@ -27,5 +32,5 @@ public interface PostRepositoryPort {
 
     List<Comentario> obtenerComentarios(Long id);
 
-    Comentario crearComentario(Long id, ComentarioRequestDto comentarioRequestDto, Usuario  usuario);
+    Comentario crearComentario(Long id, String comentario, Usuario  usuario);
 }

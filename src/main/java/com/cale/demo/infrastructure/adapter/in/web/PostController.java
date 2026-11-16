@@ -1,5 +1,7 @@
 package com.cale.demo.infrastructure.adapter.in.web;
 
+import com.cale.demo.application.pagination.PageQuery;
+import com.cale.demo.application.pagination.PageResult;
 import com.cale.demo.application.port.in.post.*;
 import com.cale.demo.domain.Categoria;
 import com.cale.demo.domain.Comentario;
@@ -20,7 +22,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -81,38 +82,29 @@ public class PostController {
             @PageableDefault(page = 0, size = 10)
             Pageable pageable,
             @RequestParam(required = false) String titulo,
-            @RequestParam(required = false) Long usuarioId
-            ) {
+            @RequestParam(required = false) Long usuarioId) {
 
-        Page<Post> postPage = this.obtenerPostsUseCase.obtenerPosts(pageable, titulo, usuarioId);
+        PageQuery pageQuery = new PageQuery(
+                pageable.getPageNumber(),
+                pageable.getPageSize()
+        );
 
-        PageResponse<PostResponseDto> response = new PageResponse<>();
+        PageResult<Post> postPage =
+                obtenerPostsUseCase.obtenerPosts(pageQuery, titulo, usuarioId);
 
         List<PostResponseDto> postResponseDtoList = new ArrayList<>();
 
-        for (Post post: postPage.getContent() ){
-            UsuarioResponseDto usuarioResponseDto = new UsuarioResponseDto();
-            usuarioResponseDto.setNombre(post.getUsuario().getNombre());
-            usuarioResponseDto.setId(post.getUsuario().getId());
-
-            Set<String> nombreCategorias = new HashSet<>();
-            for (Categoria categoria : post.getCategorias()) {
-                nombreCategorias.add(categoria.getNombre());
-            }
-
-            PostResponseDto postResponseDto = new PostResponseDto();
-            postResponseDto.setId(post.getId());
-            postResponseDto.setTitulo(post.getTitulo());
-            postResponseDto.setNombreCategorias(nombreCategorias);
-            //postResponseDto.setFechaActualizacion();
-            //postResponseDto.setFechaCreacion(post.get);
-            postResponseDto.setUsuario(usuarioResponseDto);
-            postResponseDtoList.add(postResponseDto);
+        for (Post post : postPage.getContent()) {
+            postResponseDtoList.add(postWebMapper.toResponse(post));
         }
-        response.setContenido(postResponseDtoList);
 
-        return response;
-
+        return new PageResponse<>(
+                postResponseDtoList,
+                postPage.getPage(),
+                postPage.getSize(),
+                postPage.getTotalElements(),
+                postPage.getTotalPages()
+        );
     }
 
 
@@ -230,28 +222,26 @@ public class PostController {
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class))
             )
     })
+
     @PutMapping(path = "/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public PostResponseDto actualizarPost( @PathVariable("id") Long id, @Valid @RequestBody PostRequestDto postRequestDto, Authentication authentication) {
+    public PostResponseDto actualizarPost(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody PostRequestDto postRequestDto,
+            Authentication authentication) {
+
         String email = authentication.getName();
-        Post post = actualizarPostUseCase.actualizarPost(postRequestDto,id,email);
-        PostResponseDto postResponseDto = new PostResponseDto();
-        postResponseDto.setId(post.getId());
-        postResponseDto.setTitulo(post.getTitulo());
-        postResponseDto.setDescripcion(post.getDescripcion());
 
-        UsuarioResponseDto usuarioResponseDto = new UsuarioResponseDto();
-        usuarioResponseDto.setId(post.getUsuario().getId());
-        usuarioResponseDto.setNombre(post.getUsuario().getNombre());
+        ActualizarPostCommand command =
+                postWebMapper.toActualizarCommand(postRequestDto);
 
-        postResponseDto.setUsuario(usuarioResponseDto);
-        Set<Categoria> categorias = post.getCategorias();
-        Set<String> categoriasNombre = new HashSet<>();
-        for (Categoria categoria : categorias) {
-            categoriasNombre.add(categoria.getNombre());
-        }
-        postResponseDto.setNombreCategorias(categoriasNombre);
-        return postResponseDto;
+        Post post = actualizarPostUseCase.actualizarPost(
+                command,
+                id,
+                email
+        );
+
+        return postWebMapper.toResponse(post);
     }
 
     @Operation(
@@ -272,13 +262,26 @@ public class PostController {
     })
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(path = "/{id}/comentarios")
-    public ComentarioResponseDto guardarComentario(@PathVariable("id")  Long id, @Valid @RequestBody ComentarioRequestDto comentarioRequestDto,
-                                                   Authentication authentication) {
+    public ComentarioResponseDto guardarComentario(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody ComentarioRequestDto comentarioRequestDto,
+            Authentication authentication) {
+
         String email = authentication.getName();
-        Comentario comentario = this.crearComentarioUseCase.crearComentario(id,comentarioRequestDto,email);
+
+        CrearComentarioCommand command =
+                postWebMapper.toCrearComentarioCommand(comentarioRequestDto);
+
+        Comentario comentario = this.crearComentarioUseCase.crearComentario(
+                id,
+                command,
+                email
+        );
+
         ComentarioResponseDto comentarioResponseDto = new ComentarioResponseDto();
-        comentarioResponseDto.setId( comentario.getId());
+        comentarioResponseDto.setId(comentario.getId());
         comentarioResponseDto.setComentario(comentario.getComentario());
+
         return comentarioResponseDto;
     }
 
