@@ -1,8 +1,7 @@
-package com.cale.demo.application.service.post;
+package com.cale.demo.application.service.comentario;
 
 import com.cale.demo.application.port.in.post.CrearComentarioUseCase;
 import com.cale.demo.application.port.out.comentario.ComentarioRepositoryPort;
-import com.cale.demo.application.port.out.post.PostRepositoryPort;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Usuario;
@@ -15,14 +14,11 @@ public class CrearComentarioService implements CrearComentarioUseCase {
 
     final ComentarioRepositoryPort comentarioRepositoryPort;
     final UsuarioRepositoryPort usuarioRepositoryPort;
-    final PostRepositoryPort postRepositoryPort;
 
     public CrearComentarioService(ComentarioRepositoryPort comentarioRepositoryPort,
-                                  UsuarioRepositoryPort usuarioRepositoryPort,
-                                  PostRepositoryPort postRepositoryPort) {
+                                  UsuarioRepositoryPort usuarioRepositoryPort) {
         this.comentarioRepositoryPort = comentarioRepositoryPort;
         this.usuarioRepositoryPort = usuarioRepositoryPort;
-        this.postRepositoryPort = postRepositoryPort;
     }
 
     @Override
@@ -36,7 +32,7 @@ public class CrearComentarioService implements CrearComentarioUseCase {
                 .orElseThrow(() ->
                         new RecursoNoEncontradoException("Usuario no encontrado"));
 
-        return postRepositoryPort.crearComentario(
+        return comentarioRepositoryPort.crearComentario(
                 id,
                 comentario,
                 usuario

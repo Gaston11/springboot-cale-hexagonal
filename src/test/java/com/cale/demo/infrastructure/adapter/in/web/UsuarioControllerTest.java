@@ -1,6 +1,8 @@
 
 package com.cale.demo.infrastructure.adapter.in.web;
 
+import com.cale.demo.application.pagination.PageQuery;
+import com.cale.demo.application.pagination.PageResult;
 import com.cale.demo.application.port.in.usuario.*;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Usuario;
@@ -76,10 +78,15 @@ class UsuarioControllerTest {
                 2L, "Maria", "maria@email.com", 20, "Lopez"
         );
 
-        PageResponse<Usuario> pagina = new PageResponse<>();
-        pagina.setContenido(List.of(usuario1, usuario2));
+        PageResult<Usuario> pagina = new PageResult<>(
+                List.of(usuario1,usuario2),
+                0,
+                10,
+                1L,
+                1
+        );
 
-        when(obtenerUsuariosUseCase.obtenerUsuarios(any(Pageable.class)))
+        when(obtenerUsuariosUseCase.obtenerUsuarios(any(PageQuery.class)))
                 .thenReturn(pagina);
 
         // Act & Assert
@@ -92,7 +99,7 @@ class UsuarioControllerTest {
                 .andExpect(jsonPath("$.contenido[1].nombre").value("Maria"));
 
         verify(obtenerUsuariosUseCase)
-                .obtenerUsuarios(any(Pageable.class));
+                .obtenerUsuarios(any(PageQuery.class));
     }
 
 

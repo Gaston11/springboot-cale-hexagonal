@@ -8,6 +8,7 @@ import com.cale.demo.application.port.out.categoria.CategoriaRepositoryPort;
 import com.cale.demo.application.port.out.comentario.ComentarioRepositoryPort;
 import com.cale.demo.application.port.out.post.PostRepositoryPort;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
+import com.cale.demo.application.service.comentario.CrearComentarioService;
 import com.cale.demo.application.service.post.*;
 import com.cale.demo.domain.*;
 import com.cale.demo.excepciones.NoAutorizadoException;
@@ -437,7 +438,7 @@ public class PostServiceTest {
         PostRepositoryPort postRepositoryPort = Mockito.mock(PostRepositoryPort.class);
         UsuarioRepositoryPort usuarioRepositoryPort = Mockito.mock(UsuarioRepositoryPort.class);
 
-        CrearComentarioService crearComentarioService = new CrearComentarioService(comentarioRepositoryPort, usuarioRepositoryPort,postRepositoryPort);
+        CrearComentarioService crearComentarioService = new CrearComentarioService(comentarioRepositoryPort, usuarioRepositoryPort);
 
         Usuario usuario = new Usuario(10L,"Usuario","mail@mail.com",1,"prueba");
         Categoria categoria = new Categoria("java");
@@ -451,7 +452,7 @@ public class PostServiceTest {
 
         when(postRepositoryPort.findPostById(1L)).thenReturn(post);
         when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(Optional.of(usuario));
-        when(postRepositoryPort.crearComentario(1L,"Muy bueno!!!",usuario)).thenReturn(comentario);
+        when(comentarioRepositoryPort.crearComentario(1L,"Muy bueno!!!",usuario)).thenReturn(comentario);
 
         Comentario comentarioResponse = crearComentarioService.crearComentario(1L,"Muy bueno!!!","mail@mail.com");
 

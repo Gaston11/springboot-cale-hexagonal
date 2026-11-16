@@ -4,7 +4,6 @@ import com.cale.demo.application.pagination.PageQuery;
 import com.cale.demo.application.pagination.PageResult;
 import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Post;
-import com.cale.demo.domain.Usuario;
 
 import java.util.List;
 
@@ -32,5 +31,4 @@ public interface PostRepositoryPort {
 
     List<Comentario> obtenerComentarios(Long id);
 
-    Comentario crearComentario(Long id, String comentario, Usuario  usuario);
 }

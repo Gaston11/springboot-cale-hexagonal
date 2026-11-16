@@ -1,5 +1,7 @@
 package com.cale.demo.hexagonal.application;
 
+import com.cale.demo.application.pagination.PageQuery;
+import com.cale.demo.application.pagination.PageResult;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.application.service.usuario.*;
 import com.cale.demo.domain.Rol;
@@ -35,26 +37,36 @@ public class UsuarioServiceTest {
         Usuario usuario = new Usuario(1L,"Gastón","gaston@mail.com",1,"apellido");
         List<Usuario> usuarios = new ArrayList<>();
         usuarios.add(usuario);
+
+        PageQuery pageQuery = new PageQuery(0, 10);
+
+        PageResult<Usuario> pageResult = new PageResult<>(
+                List.of(usuario),
+                0,
+                10,
+                1L,
+                1
+        );
+
         Pageable pageable = PageRequest.of(0, 1);
 
         PageResponse<Usuario> usuariosPageResponse = new PageResponse<>();
         usuariosPageResponse.setContenido(usuarios);
 
-        when(usuarioRepositoryPort.obtenerUsuarios(pageable)).thenReturn(usuariosPageResponse);
+        when(usuarioRepositoryPort.obtenerUsuarios(pageQuery)).thenReturn(pageResult);
 
-        PageResponse<Usuario> pageResponse = obtenerUsuariosService.obtenerUsuarios(pageable);
+        PageResult<Usuario> pageResponse = obtenerUsuariosService.obtenerUsuarios(pageQuery);
 
         Assertions.assertNotNull(pageResponse);
-        Assertions.assertEquals(0,pageResponse.getPaginaActual());
+        Assertions.assertEquals(1,pageResponse.getContent().size());
 
-        //Assertions.assertEquals(1,pageResponse.getTamanioPagina());
-        //Assertions.assertEquals(1,pageResponse.getTotalElementos());
-        //Assertions.assertEquals(1,pageResponse.getTotalPaginas());
+        Assertions.assertEquals(1,pageResponse.getTotalPages());
+        Assertions.assertEquals(1,pageResponse.getTotalElements());
+        Assertions.assertEquals(10,pageResponse.getSize());
 
-        Assertions.assertEquals(1,pageResponse.getContenido().size());
-        Assertions.assertEquals(1L,pageResponse.getContenido().getFirst().getId());
-        Assertions.assertEquals("Gastón",pageResponse.getContenido().getFirst().getNombre());
-        Assertions.assertEquals("apellido",pageResponse.getContenido().getFirst().getApellido());
+        Assertions.assertEquals(1L,pageResponse.getContent().getFirst().getId());
+        Assertions.assertEquals("Gastón",pageResponse.getContent().getFirst().getNombre());
+        Assertions.assertEquals("apellido",pageResponse.getContent().getFirst().getApellido());
 
     }
 

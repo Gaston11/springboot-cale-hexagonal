@@ -1,5 +1,8 @@
 package com.cale.demo.infrastructure.adapter.out;
 
+import com.cale.demo.application.pagination.PageQuery;
+import com.cale.demo.application.pagination.PageResult;
+import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.excepciones.RecursoNoEncontradoException;
@@ -136,6 +139,16 @@ class UsuarioRepositoryAdapterTest {
         pedro.setEmail("pedro@mail.com");
         pedro.setPrioridad(5);
 
+        PageQuery pageQuery = new PageQuery(0, 10);
+
+        PageResult<UsuarioJPAEntity> pageResult = new PageResult<>(
+                List.of(juan,pedro),
+                0,
+                10,
+                1L,
+                1
+        );
+
         Pageable pageable = PageRequest.of(0, 10);
 
         Page<UsuarioJPAEntity> paginaUsuarios =
@@ -144,17 +157,17 @@ class UsuarioRepositoryAdapterTest {
         when(usuarioRepository.findAll(pageable))
                 .thenReturn(paginaUsuarios);
 
-        PageResponse<Usuario> resultado =
-                adapter.obtenerUsuarios(pageable);
+        PageResult<Usuario> resultado =
+                adapter.obtenerUsuarios(pageQuery);
 
         assertNotNull(resultado);
-        assertEquals(2, resultado.getContenido().size());
+        assertEquals(2, resultado.getTotalElements());
 
-        assertEquals("Juan", resultado.getContenido().get(0).getNombre());
-        assertEquals("Pedro", resultado.getContenido().get(1).getNombre());
+        assertEquals("Juan", resultado.getContent().get(0).getNombre());
+        assertEquals("Pedro", resultado.getContent().get(1).getNombre());
 
-        assertEquals(1L, resultado.getContenido().get(0).getId());
-        assertEquals(2L, resultado.getContenido().get(1).getId());
+        assertEquals(1L, resultado.getContent().get(0).getId());
+        assertEquals(2L, resultado.getContent().get(1).getId());
 
         verify(usuarioRepository).findAll(pageable);
     }
@@ -269,6 +282,16 @@ class UsuarioRepositoryAdapterTest {
         request.setEmail("carlos@mail.com");
         request.setPassword("passwordCodificada");
 
+        Usuario usuario = new Usuario(
+                null,
+                request.getNombre(),
+                request.getEmail(),
+                10,
+                request.getApellido()
+        );
+        usuario.setPassword(request.getPassword());
+        usuario.setRol(Rol.USER);
+
         when(usuarioRepository.save(any(UsuarioJPAEntity.class)))
                 .thenAnswer(invocation -> {
                     UsuarioJPAEntity entity = invocation.getArgument(0);
@@ -276,7 +299,7 @@ class UsuarioRepositoryAdapterTest {
                     return entity;
                 });
 
-        Usuario resultado = adapter.guardar(request);
+        Usuario resultado = adapter.guardar(usuario);
 
         ArgumentCaptor<UsuarioJPAEntity> captor =
                 ArgumentCaptor.forClass(UsuarioJPAEntity.class);

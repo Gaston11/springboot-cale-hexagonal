@@ -16,6 +16,7 @@ import org.mockito.Mockito;
 
 import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
@@ -37,8 +38,8 @@ public class AuthServiceTest {
 
         Usuario usuario = new Usuario(1L,"nombre","email@mail.com",10,"apellido");
 
-        when(usuarioRepositoryPort.obtenerUsuarioPorMail(anyString())).thenReturn(null);
-        when(usuarioRepositoryPort.guardar(registerRequest)).thenReturn(usuario);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("email@mail.com")).thenReturn(Optional.empty());
+        when(usuarioRepositoryPort.guardar(any(Usuario.class))).thenReturn(usuario);
         when(passwordEncoder.encode(registerRequest.getPassword())).thenReturn("password_encriptado");
 
         Usuario usuarioActual = registrarUsuarioService.register(registerRequest);

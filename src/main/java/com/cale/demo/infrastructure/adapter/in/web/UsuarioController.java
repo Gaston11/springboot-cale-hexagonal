@@ -1,5 +1,7 @@
 package com.cale.demo.infrastructure.adapter.in.web;
 
+import com.cale.demo.application.pagination.PageQuery;
+import com.cale.demo.application.pagination.PageResult;
 import com.cale.demo.application.port.in.usuario.*;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.excepciones.ErrorResponse;
@@ -62,18 +64,32 @@ public class UsuarioController {
     })
     @GetMapping
     public PageResponse<UsuarioResponseDto> obtenerUsuarios(Pageable pageable) {
-        PageResponse<Usuario> usuarios = this.obtenerUsuariosUseCase.obtenerUsuarios(pageable);
-        PageResponse<UsuarioResponseDto> response = new PageResponse<>();
+
+        PageQuery pageQuery = new PageQuery(
+                pageable.getPageNumber(),
+                pageable.getPageSize()
+        );
+
+        PageResult<Usuario> usuarios =
+                obtenerUsuariosUseCase.obtenerUsuarios(pageQuery);
 
         List<UsuarioResponseDto> usuarioResponseDtos = new ArrayList<>();
-        for (Usuario usuario : usuarios.getContenido()){
+
+        for (Usuario usuario : usuarios.getContent()) {
             UsuarioResponseDto usuarioResponseDto = new UsuarioResponseDto();
             usuarioResponseDto.setId(usuario.getId());
             usuarioResponseDto.setNombre(usuario.getNombre());
+
             usuarioResponseDtos.add(usuarioResponseDto);
         }
-        response.setContenido(usuarioResponseDtos);
-        return response;
+
+        return new PageResponse<>(
+                usuarioResponseDtos,
+                usuarios.getPage(),
+                usuarios.getSize(),
+                usuarios.getTotalElements(),
+                usuarios.getTotalPages()
+        );
     }
 
     @Operation(

@@ -6,7 +6,6 @@ import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.excepciones.RecursoNoEncontradoException;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
 import com.cale.demo.infrastructure.persistence.entity.categoria.CategoriaJPAEntity;
 import com.cale.demo.infrastructure.persistence.entity.comentario.ComentarioJPAEntity;
 import com.cale.demo.infrastructure.persistence.entity.comentario.SpringDataComentarioRepository;
@@ -90,6 +89,38 @@ public class ComentarioRepositoryAdapter implements ComentarioRepositoryPort {
                 usuarioJPAEntity.getEmail(),usuarioJPAEntity.getPrioridad(),usuarioJPAEntity.getApellido());
 
         return usuario;
+    }
+
+    @Override
+    public Comentario crearComentario(Long postId, String comentario, Usuario usuario) {
+
+        PostJPAEntity postJPAEntity =
+                this.postRepositoryPort.getReferenceById(postId);
+
+        UsuarioJPAEntity usuarioEntity =
+                this.usuarioRepositoryPort.getReferenceById(usuario.getId());
+
+        ComentarioJPAEntity comentarioJPAEntity = new ComentarioJPAEntity();
+        comentarioJPAEntity.setComentario(comentario);
+        comentarioJPAEntity.setPost(postJPAEntity);
+        comentarioJPAEntity.setUsuario(usuarioEntity);
+
+        comentarioJPAEntity =
+                this.comentarioRepositoryPort.save(comentarioJPAEntity);
+
+        Post post = new Post(
+                postJPAEntity.getTitulo(),
+                postJPAEntity.getDescripcion(),
+                usuario,
+                new HashSet<>()
+        );
+
+        return new Comentario(
+                comentarioJPAEntity.getId(),
+                comentarioJPAEntity.getComentario(),
+                usuario,
+                post
+        );
     }
 
 }

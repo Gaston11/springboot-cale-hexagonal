@@ -228,32 +228,6 @@ public class PostRepositoryAdapter implements PostRepositoryPort {
         );
     }
 
-    @Override
-    public Comentario crearComentario(Long id,String comentario, Usuario usuario) {
-        PostJPAEntity postJPAEntity = this.postRepository.getReferenceById(id);
-
-        ComentarioJPAEntity comentarioJPAEntity = new ComentarioJPAEntity();
-        comentarioJPAEntity.setComentario(comentario);
-        comentarioJPAEntity.setPost(postJPAEntity);
-        UsuarioJPAEntity usuarioEntity =
-                usuarioRepository.getReferenceById(usuario.getId());
-
-        comentarioJPAEntity.setUsuario(usuarioEntity);
-
-        Set<CategoriaJPAEntity> categoriasJPAEntity = postJPAEntity.getCategorias();
-        Set<Categoria> categorias = new HashSet<Categoria>();
-        for (CategoriaJPAEntity categoriaJPAEntity : categoriasJPAEntity) {
-            Categoria categoria = new Categoria(categoriaJPAEntity.getId(),categoriaJPAEntity.getNombre());
-            categorias.add(categoria);
-        }
-
-        comentarioJPAEntity = this.comentarioRepository.save(comentarioJPAEntity);
-        Post post = new Post(postJPAEntity.getTitulo(),postJPAEntity.getDescripcion(),
-                usuario,categorias);
-
-        return new Comentario(comentarioJPAEntity.getId(),comentarioJPAEntity.getComentario(),
-                usuario,post);
-    }
 
     @Override
     public List<Comentario> obtenerComentarios(Long id) {

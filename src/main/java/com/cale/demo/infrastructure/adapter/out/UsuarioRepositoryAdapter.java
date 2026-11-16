@@ -1,5 +1,7 @@
 package com.cale.demo.infrastructure.adapter.out;
 
+import com.cale.demo.application.pagination.PageQuery;
+import com.cale.demo.application.pagination.PageResult;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
@@ -9,6 +11,7 @@ import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
 import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuarioRepository;
 import com.cale.demo.infrastructure.persistence.entity.usuario.UsuarioJPAEntity;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
@@ -55,20 +58,37 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
     }
 
     @Override
-    public PageResponse<Usuario> obtenerUsuarios(Pageable pageable) {
-        Page<UsuarioJPAEntity> usuarioJPAEntities = this.usuarioRepository.findAll(pageable);
+    public PageResult<Usuario> obtenerUsuarios(PageQuery pageQuery) {
 
-        PageResponse<Usuario> usuariosPage = new PageResponse<>();
+        Pageable pageable = PageRequest.of(
+                pageQuery.getPage(),
+                pageQuery.getSize()
+        );
+
+        Page<UsuarioJPAEntity> usuarioJPAEntities =
+                usuarioRepository.findAll(pageable);
+
         List<Usuario> usuarios = new ArrayList<>();
 
         for (UsuarioJPAEntity entity : usuarioJPAEntities) {
-            Usuario usuario = new Usuario(entity.getId(),entity.getNombre(),entity.getEmail(),
-                    entity.getPrioridad(),entity.getApellido());
+            Usuario usuario = new Usuario(
+                    entity.getId(),
+                    entity.getNombre(),
+                    entity.getEmail(),
+                    entity.getPrioridad(),
+                    entity.getApellido()
+            );
+
             usuarios.add(usuario);
         }
 
-        usuariosPage.setContenido(usuarios);
-        return usuariosPage;
+        return new PageResult<>(
+                usuarios,
+                usuarioJPAEntities.getNumber(),
+                usuarioJPAEntities.getSize(),
+                usuarioJPAEntities.getTotalElements(),
+                usuarioJPAEntities.getTotalPages()
+        );
     }
 
     @Override
@@ -109,17 +129,23 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
     }
 
     @Override
-    public Usuario guardar(RegisterRequest registerRequest) {
+    public Usuario guardar(Usuario usuario) {
         UsuarioJPAEntity usuarioJPAEntity = new UsuarioJPAEntity();
-        usuarioJPAEntity.setNombre(registerRequest.getNombre());
-        usuarioJPAEntity.setEmail(registerRequest.getEmail());
-        usuarioJPAEntity.setRol(Rol.USER); //todos son USER
-        usuarioJPAEntity.setApellido(registerRequest.getApellido());
-        usuarioJPAEntity.setPassword(registerRequest.getPassword());
-        usuarioJPAEntity.setPrioridad(10); // todos empiezan con 10
+        usuarioJPAEntity.setNombre(usuario.getNombre());
+        usuarioJPAEntity.setEmail(usuario.getEmail());
+        usuarioJPAEntity.setRol(usuario.getRol());
+        usuarioJPAEntity.setApellido(usuario.getApellido());
+        usuarioJPAEntity.setPassword(usuario.getPassword());
+        usuarioJPAEntity.setPrioridad(usuario.getPrioridad());
+
         usuarioJPAEntity = this.usuarioRepository.save(usuarioJPAEntity);
 
-        return new Usuario(usuarioJPAEntity.getId(),usuarioJPAEntity.getNombre(),usuarioJPAEntity.getEmail(),
-                usuarioJPAEntity.getPrioridad(),usuarioJPAEntity.getApellido());
+        return new Usuario(
+                usuarioJPAEntity.getId(),
+                usuarioJPAEntity.getNombre(),
+                usuarioJPAEntity.getEmail(),
+                usuarioJPAEntity.getPrioridad(),
+                usuarioJPAEntity.getApellido()
+        );
     }
 }

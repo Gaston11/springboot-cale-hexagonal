@@ -11,4 +11,6 @@ public interface ComentarioRepositoryPort {
 
     Usuario obtenerUsuario(long id);
 
+    Comentario crearComentario(Long postId, String comentario, Usuario usuario);
+
 }

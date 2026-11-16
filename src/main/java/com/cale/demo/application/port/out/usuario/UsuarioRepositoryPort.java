@@ -1,9 +1,8 @@
 package com.cale.demo.application.port.out.usuario;
 
+import com.cale.demo.application.pagination.PageQuery;
+import com.cale.demo.application.pagination.PageResult;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.RegisterRequest;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
-import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,7 +12,7 @@ public interface UsuarioRepositoryPort {
 
     Usuario obtenerUsuarioPorId(Long id);
 
-    PageResponse<Usuario> obtenerUsuarios(Pageable pageable);
+    PageResult<Usuario> obtenerUsuarios(PageQuery pageQuery);
 
     List<Usuario> obtenerUsuariosPorPrioridad(Integer prioridad);
 
@@ -21,5 +20,5 @@ public interface UsuarioRepositoryPort {
 
     Usuario actualizarPrioridad(Long id, Integer prioridad);
 
-    Usuario guardar(RegisterRequest registerRequest);
+    Usuario guardar(Usuario usuario);
 }

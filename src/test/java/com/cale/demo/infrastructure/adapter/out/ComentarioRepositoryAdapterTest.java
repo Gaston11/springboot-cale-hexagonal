@@ -13,6 +13,7 @@ import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuario
 import com.cale.demo.infrastructure.persistence.entity.usuario.UsuarioJPAEntity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -188,5 +189,72 @@ class ComentarioRepositoryAdapterTest {
 
         verify(comentarioRepository).existsById(99L);
         verify(comentarioRepository, never()).findById(anyLong());
+    }
+
+    @Test
+    void deberiaCrearComentarioConElUsuarioQueLoEscribio() {
+        // Usuario autor del post: Juan
+        UsuarioJPAEntity juan = new UsuarioJPAEntity();
+        juan.setId(1L);
+        juan.setNombre("Juan");
+        juan.setEmail("juan@mail.com");
+        juan.setPrioridad(5);
+        juan.setApellido("Perez");
+
+        // Usuario que escribe el comentario: Pedro
+        UsuarioJPAEntity pedro = new UsuarioJPAEntity();
+        pedro.setId(2L);
+        pedro.setNombre("Pedro");
+        pedro.setEmail("pedro@mail.com");
+        pedro.setPrioridad(5);
+        pedro.setApellido("Gomez");
+
+        PostJPAEntity postEntity = new PostJPAEntity();
+        postEntity.setId(10L);
+        postEntity.setTitulo("Post de Juan");
+        postEntity.setDescripcion("Contenido del post");
+        postEntity.setUsuario(juan);
+        postEntity.setCategorias(Set.of());
+
+        //ComentarioRequestDto dto = new ComentarioRequestDto();
+        //dto.setComentario("Excelente publicación");
+
+        ComentarioJPAEntity comentarioGuardado = new ComentarioJPAEntity();
+        comentarioGuardado.setId(50L);
+        comentarioGuardado.setComentario("Excelente publicación");
+        comentarioGuardado.setPost(postEntity);
+        comentarioGuardado.setUsuario(pedro);
+
+        when(postRepository.getReferenceById(10L)).thenReturn(postEntity);
+        when(usuarioRepository.getReferenceById(2L)).thenReturn(pedro);
+
+        when(comentarioRepository.save(any(ComentarioJPAEntity.class)))
+                .thenAnswer(invocation -> {
+                    ComentarioJPAEntity comentario = invocation.getArgument(0);
+                    comentario.setId(50L);
+                    return comentario;
+                });
+
+        Comentario resultado = adapter.crearComentario(
+                10L,
+                "Excelente publicación",
+                new Usuario(2L, "Pedro", "pedro@mail.com", 5, "Gomez")
+        );
+
+        ArgumentCaptor<ComentarioJPAEntity> captor =
+                ArgumentCaptor.forClass(ComentarioJPAEntity.class);
+
+        verify(comentarioRepository).save(captor.capture());
+
+        ComentarioJPAEntity comentarioGuardadoEnBD = captor.getValue();
+
+        assertEquals("Excelente publicación",
+                comentarioGuardadoEnBD.getComentario());
+
+        assertEquals(2L,
+                comentarioGuardadoEnBD.getUsuario().getId());
+
+        assertEquals(50L, resultado.getId());
+        assertEquals(2L, resultado.getUsuario().getId());
     }
 }
