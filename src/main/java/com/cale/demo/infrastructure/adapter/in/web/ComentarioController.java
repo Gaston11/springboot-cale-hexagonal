@@ -83,7 +83,7 @@ public class ComentarioController {
     @ResponseStatus(HttpStatus.OK)
     public ComentarioResponseDto editarComentario(@PathVariable long id, @Valid @RequestBody ComentarioRequestDto comentarioRequestDto, Authentication authentication) {
         String email = authentication.getName();
-        Comentario comentario = this.actualizarComentarioUseCase.editarComentario(id,comentarioRequestDto,email);
+        Comentario comentario = this.actualizarComentarioUseCase.editarComentario(id,comentarioRequestDto.getComentario(),email);
 
         ComentarioResponseDto comentarioResponseDto = new ComentarioResponseDto();
         comentarioResponseDto.setId(comentario.getId());

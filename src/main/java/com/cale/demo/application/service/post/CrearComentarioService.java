@@ -1,6 +1,5 @@
 package com.cale.demo.application.service.post;
 
-import com.cale.demo.application.port.in.post.CrearComentarioCommand;
 import com.cale.demo.application.port.in.post.CrearComentarioUseCase;
 import com.cale.demo.application.port.out.comentario.ComentarioRepositoryPort;
 import com.cale.demo.application.port.out.post.PostRepositoryPort;
@@ -29,7 +28,7 @@ public class CrearComentarioService implements CrearComentarioUseCase {
     @Override
     public Comentario crearComentario(
             Long id,
-            CrearComentarioCommand command,
+            String comentario,
             String email) {
 
         Usuario usuario = usuarioRepositoryPort
@@ -39,7 +38,7 @@ public class CrearComentarioService implements CrearComentarioUseCase {
 
         return postRepositoryPort.crearComentario(
                 id,
-                command.getComentario(),
+                comentario,
                 usuario
         );
     }

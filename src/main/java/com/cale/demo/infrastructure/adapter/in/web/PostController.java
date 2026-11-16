@@ -269,12 +269,9 @@ public class PostController {
 
         String email = authentication.getName();
 
-        CrearComentarioCommand command =
-                postWebMapper.toCrearComentarioCommand(comentarioRequestDto);
-
         Comentario comentario = this.crearComentarioUseCase.crearComentario(
                 id,
-                command,
+                comentarioRequestDto.getComentario(),
                 email
         );
 

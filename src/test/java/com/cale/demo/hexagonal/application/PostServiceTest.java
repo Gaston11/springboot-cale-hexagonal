@@ -3,7 +3,6 @@ package com.cale.demo.hexagonal.application;
 import com.cale.demo.application.pagination.PageQuery;
 import com.cale.demo.application.pagination.PageResult;
 import com.cale.demo.application.port.in.post.ActualizarPostCommand;
-import com.cale.demo.application.port.in.post.CrearComentarioCommand;
 import com.cale.demo.application.port.in.post.CrearPostCommand;
 import com.cale.demo.application.port.out.categoria.CategoriaRepositoryPort;
 import com.cale.demo.application.port.out.comentario.ComentarioRepositoryPort;
@@ -448,15 +447,13 @@ public class PostServiceTest {
         Post post = new Post("titulo","descripción",usuario,categorias);
         post.setId(1L);
 
-        CrearComentarioCommand crearComentarioCommand = new CrearComentarioCommand("Muy bueno!!!");
-
         Comentario comentario = new Comentario(10L,"Muy bueno!!!",usuario,post);
 
         when(postRepositoryPort.findPostById(1L)).thenReturn(post);
         when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(Optional.of(usuario));
         when(postRepositoryPort.crearComentario(1L,"Muy bueno!!!",usuario)).thenReturn(comentario);
 
-        Comentario comentarioResponse = crearComentarioService.crearComentario(1L,crearComentarioCommand,"mail@mail.com");
+        Comentario comentarioResponse = crearComentarioService.crearComentario(1L,"Muy bueno!!!","mail@mail.com");
 
         Assertions.assertEquals("Muy bueno!!!",comentarioResponse.getComentario());
 

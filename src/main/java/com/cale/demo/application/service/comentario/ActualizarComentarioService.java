@@ -7,10 +7,8 @@ import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.excepciones.NoAutorizadoException;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
 
 @Service
 public class ActualizarComentarioService implements ActualizarComentarioUseCase {
@@ -24,7 +22,7 @@ public class ActualizarComentarioService implements ActualizarComentarioUseCase 
     }
 
     @Override
-    public Comentario editarComentario(long id, ComentarioRequestDto comentarioRequestDto, String email) {
+    public Comentario editarComentario(long id, String comentario, String email) {
         Usuario usuarioActual = usuarioRepositoryPort.obtenerUsuarioPorMail(email)
                 .orElseThrow(() -> new NoAutorizadoException(
                         "Usuario no encontrado"
@@ -40,6 +38,6 @@ public class ActualizarComentarioService implements ActualizarComentarioUseCase 
             );
         }
 
-        return this.comentarioRepositoryPort.editarComentario(comentarioRequestDto,id);
+        return this.comentarioRepositoryPort.editarComentario(comentario,id);
     }
 }

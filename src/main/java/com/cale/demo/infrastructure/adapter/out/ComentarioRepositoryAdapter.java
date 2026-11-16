@@ -43,14 +43,14 @@ public class ComentarioRepositoryAdapter implements ComentarioRepositoryPort {
     }
 
     @Override
-    public Comentario editarComentario(ComentarioRequestDto comentarioRequestDto, Long id) {
+    public Comentario editarComentario(String comentario, Long id) {
         if (!this.comentarioRepositoryPort.existsById(id)) {
             throw new RecursoNoEncontradoException("No existe comentario con el id: " + id);
         }
 
         Optional<ComentarioJPAEntity> comentarioJPAEntity = this.comentarioRepositoryPort.findById(id);
         ComentarioJPAEntity comentarioJPAEntityEditado = comentarioJPAEntity.get();
-        comentarioJPAEntityEditado.setComentario(comentarioRequestDto.getComentario());
+        comentarioJPAEntityEditado.setComentario(comentario);
 
         comentarioJPAEntityEditado = this.comentarioRepositoryPort.save(comentarioJPAEntityEditado);
         UsuarioJPAEntity usuarioJPAEntity = this.usuarioRepositoryPort.getReferenceById(comentarioJPAEntityEditado.getUsuario().getId());

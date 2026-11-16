@@ -105,10 +105,10 @@ public class ComentarioServiceTest {
         when(springDataComentarioRepositoryPort.existsById(Mockito.anyLong()) ).thenReturn(true);
         when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(Optional.of(usuario));
         when(comentarioRepositoryPort.obtenerUsuario(1L)).thenReturn(usuario);
-        when(comentarioRepositoryPort.editarComentario(comentarioRequestDto,1L)).thenReturn(comentario);
+        when(comentarioRepositoryPort.editarComentario(comentarioRequestDto.getComentario(),1L)).thenReturn(comentario);
 
-        Comentario comentarioActual = actualizarComentarioService.editarComentario(1L,comentarioRequestDto,"mail@mail.com");
-        verify(comentarioRepositoryPort).editarComentario(comentarioRequestDto,1L);
+        Comentario comentarioActual = actualizarComentarioService.editarComentario(1L,comentarioRequestDto.getComentario(),"mail@mail.com");
+        verify(comentarioRepositoryPort).editarComentario(comentarioRequestDto.getComentario(),1L);
 
         Assertions.assertEquals("Comentario Actualizado",comentarioActual.getComentario());
         Assertions.assertEquals(usuario,comentarioActual.getUsuario());
@@ -135,9 +135,9 @@ public class ComentarioServiceTest {
         when(usuarioRepositoryPort.obtenerUsuarioPorMail("AJENO@mail.com")).thenReturn(Optional.of(usuarioAjeno));
         when(comentarioRepositoryPort.obtenerUsuario(1L)).thenReturn(usuario);
 
-        verify(comentarioRepositoryPort,never()).editarComentario(comentarioRequestDto,1L);
+        verify(comentarioRepositoryPort,never()).editarComentario(comentarioRequestDto.getComentario(),1L);
 
-        Assertions.assertThrows(NoAutorizadoException.class, () -> actualizarComentarioService.editarComentario(1L,comentarioRequestDto,
+        Assertions.assertThrows(NoAutorizadoException.class, () -> actualizarComentarioService.editarComentario(1L,comentarioRequestDto.getComentario(),
                 "AJENO@mail.com"));
 
     }
@@ -168,10 +168,10 @@ public class ComentarioServiceTest {
         when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(Optional.of(usuario));
         when(usuarioRepositoryPort.obtenerUsuarioPorMail("ADMIN@mail.com")).thenReturn(Optional.of(usuarioAdmin));
         when(comentarioRepositoryPort.obtenerUsuario(1L)).thenReturn(usuario);
-        when(comentarioRepositoryPort.editarComentario(comentarioRequestDto,1L)).thenReturn(comentario);
+        when(comentarioRepositoryPort.editarComentario(comentarioRequestDto.getComentario(),1L)).thenReturn(comentario);
 
-        Comentario comentarioActual = actualizarComentarioService.editarComentario(1L,comentarioRequestDto,"ADMIN@mail.com");
-        verify(comentarioRepositoryPort).editarComentario(comentarioRequestDto,1L);
+        Comentario comentarioActual = actualizarComentarioService.editarComentario(1L,comentarioRequestDto.getComentario(),"ADMIN@mail.com");
+        verify(comentarioRepositoryPort).editarComentario(comentarioRequestDto.getComentario(),1L);
 
         Assertions.assertEquals("Comentario Actualizado",comentarioActual.getComentario());
         Assertions.assertEquals(usuario,comentarioActual.getUsuario());

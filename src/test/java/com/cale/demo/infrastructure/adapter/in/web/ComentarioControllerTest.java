@@ -139,7 +139,7 @@ class ComentarioControllerTest {
 
         when(actualizarComentarioUseCase.editarComentario(
                 eq(50L),
-                any(ComentarioRequestDto.class),
+                any(String.class),
                 eq("pedro@email.com")
         )).thenReturn(comentario);
 
@@ -165,7 +165,7 @@ class ComentarioControllerTest {
 
         verify(actualizarComentarioUseCase).editarComentario(
                 eq(50L),
-                any(ComentarioRequestDto.class),
+                any(String.class),
                 eq("pedro@email.com")
         );
     }
@@ -181,7 +181,7 @@ class ComentarioControllerTest {
                 .when(actualizarComentarioUseCase)
                 .editarComentario(
                         eq(50L),
-                        any(ComentarioRequestDto.class),
+                        any(String.class),
                         eq("pedro@email.com")
                 );
 
@@ -207,7 +207,7 @@ class ComentarioControllerTest {
 
         verify(actualizarComentarioUseCase).editarComentario(
                 eq(50L),
-                any(ComentarioRequestDto.class),
+                any(String.class),
                 eq("pedro@email.com")
         );
     }

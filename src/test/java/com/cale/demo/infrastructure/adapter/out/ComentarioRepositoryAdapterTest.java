@@ -107,7 +107,7 @@ class ComentarioRepositoryAdapterTest {
         when(usuarioRepository.getReferenceById(2L)).thenReturn(pedro);
         when(postRepository.getReferenceById(10L)).thenReturn(post);
 
-        Comentario resultado = adapter.editarComentario(dto, 50L);
+        Comentario resultado = adapter.editarComentario(dto.getComentario(), 50L);
 
         assertEquals(50L, resultado.getId());
         assertEquals("Comentario actualizado", resultado.getComentario());
@@ -136,7 +136,7 @@ class ComentarioRepositoryAdapterTest {
 
         assertThrows(
                 RecursoNoEncontradoException.class,
-                () -> adapter.editarComentario(dto, 99L)
+                () -> adapter.editarComentario(dto.getComentario(), 99L)
         );
 
         verify(comentarioRepository).existsById(99L);

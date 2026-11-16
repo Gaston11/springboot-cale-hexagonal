@@ -497,7 +497,7 @@ class PostControllerTest {
 
         when(crearComentarioUseCase.crearComentario(
                 eq(100L),
-                any(CrearComentarioCommand.class),
+                any(String.class),
                 eq("pedro@email.com")
         )).thenReturn(comentario);
 
@@ -523,7 +523,7 @@ class PostControllerTest {
 
         verify(crearComentarioUseCase).crearComentario(
                 eq(100L),
-                any(CrearComentarioCommand.class),
+                any(String.class),
                 eq("pedro@email.com")
         );
     }
@@ -535,7 +535,7 @@ class PostControllerTest {
         // Arrange
         when(crearComentarioUseCase.crearComentario(
                 eq(999L),
-                any(CrearComentarioCommand.class),
+                any(String.class),
                 eq("pedro@email.com")
         )).thenThrow(new RecursoNoEncontradoException(
                 "Post no encontrado"
@@ -563,7 +563,7 @@ class PostControllerTest {
 
         verify(crearComentarioUseCase).crearComentario(
                 eq(999L),
-                any(CrearComentarioCommand.class),
+                any(String.class),
                 eq("pedro@email.com")
         );
     }
