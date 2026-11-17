@@ -21,21 +21,30 @@ public class CategoriaRepositoryAdapter implements CategoriaRepositoryPort {
 
     @Override
     public Categoria crear(Categoria categoria) {
-        CategoriaJPAEntity categoriaJPAEntity = new CategoriaJPAEntity(categoria.getNombre());
+        CategoriaJPAEntity categoriaJPAEntity =
+                new CategoriaJPAEntity(categoria.getNombre());
 
-        return new Categoria(springDataCategoriaRepository.save(categoriaJPAEntity).getNombre());
+        CategoriaJPAEntity categoriaGuardada =
+                springDataCategoriaRepository.save(categoriaJPAEntity);
+
+        return new Categoria(
+                categoriaGuardada.getId(),
+                categoriaGuardada.getNombre()
+        );
     }
 
     @Override
     public void eliminar(Categoria categoria) {
-        CategoriaJPAEntity categoriaJPAEntity = new CategoriaJPAEntity(categoria.getNombre());
-        this.springDataCategoriaRepository.delete(categoriaJPAEntity);
+        this.springDataCategoriaRepository.deleteById(categoria.getId());
     }
 
     @Override
     public Optional<Categoria> buscarPorId(Long id) {
         return springDataCategoriaRepository.findById(id)
-                .map(entity -> new Categoria(entity.getNombre()));
+                .map(entity -> new Categoria(
+                        entity.getId(),
+                        entity.getNombre()
+                ));
     }
 
     @Override
@@ -43,7 +52,10 @@ public class CategoriaRepositoryAdapter implements CategoriaRepositoryPort {
         List<CategoriaJPAEntity> categoriasJPAEntity = this.springDataCategoriaRepository.findAll();
         List<Categoria> categorias = new ArrayList<>();
         for (CategoriaJPAEntity entity : categoriasJPAEntity) {
-            categorias.add(new Categoria(entity.getNombre()));
+            categorias.add(new Categoria(
+                    entity.getId(),
+                    entity.getNombre()
+            ));
         }
         return categorias;
     }

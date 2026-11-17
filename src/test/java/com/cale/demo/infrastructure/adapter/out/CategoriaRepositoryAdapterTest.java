@@ -32,6 +32,7 @@ class CategoriaRepositoryAdapterTest {
 
         CategoriaJPAEntity categoriaEntity =
                 new CategoriaJPAEntity("Tecnologia");
+        categoriaEntity.setId(1L);
 
         when(categoriaRepository.save(any(CategoriaJPAEntity.class)))
                 .thenReturn(categoriaEntity);
@@ -40,6 +41,7 @@ class CategoriaRepositoryAdapterTest {
 
         assertNotNull(resultado);
         assertEquals("Tecnologia", resultado.getNombre());
+        assertEquals(1L, resultado.getId());
 
         ArgumentCaptor<CategoriaJPAEntity> captor =
                 ArgumentCaptor.forClass(CategoriaJPAEntity.class);
@@ -47,21 +49,17 @@ class CategoriaRepositoryAdapterTest {
         verify(categoriaRepository).save(captor.capture());
 
         assertEquals("Tecnologia", captor.getValue().getNombre());
+
     }
 
     @Test
     void deberiaEliminarCategoriaCorrectamente() {
 
-        Categoria categoria = new Categoria("Tecnologia");
+        Categoria categoria = new Categoria(1L, "Tecnologia");
 
         adapter.eliminar(categoria);
 
-        ArgumentCaptor<CategoriaJPAEntity> captor =
-                ArgumentCaptor.forClass(CategoriaJPAEntity.class);
-
-        verify(categoriaRepository).delete(captor.capture());
-
-        assertEquals("Tecnologia", captor.getValue().getNombre());
+        verify(categoriaRepository).deleteById(1L);
     }
 
     @Test
@@ -69,6 +67,7 @@ class CategoriaRepositoryAdapterTest {
 
         CategoriaJPAEntity categoriaEntity =
                 new CategoriaJPAEntity("Tecnologia");
+        categoriaEntity.setId(1L);
 
         when(categoriaRepository.findById(1L))
                 .thenReturn(Optional.of(categoriaEntity));
@@ -77,6 +76,7 @@ class CategoriaRepositoryAdapterTest {
 
         assertTrue(resultado.isPresent());
         assertEquals("Tecnologia", resultado.get().getNombre());
+        assertEquals(1L, resultado.get().getId());
 
         verify(categoriaRepository).findById(1L);
     }
@@ -99,9 +99,11 @@ class CategoriaRepositoryAdapterTest {
 
         CategoriaJPAEntity tecnologia =
                 new CategoriaJPAEntity("Tecnologia");
+        tecnologia.setId(1L);
 
         CategoriaJPAEntity deportes =
                 new CategoriaJPAEntity("Deportes");
+        deportes.setId(2L);
 
         when(categoriaRepository.findAll())
                 .thenReturn(List.of(tecnologia, deportes));
@@ -113,6 +115,8 @@ class CategoriaRepositoryAdapterTest {
 
         assertEquals("Tecnologia", resultado.get(0).getNombre());
         assertEquals("Deportes", resultado.get(1).getNombre());
+        assertEquals(1L, resultado.get(0).getId());
+        assertEquals(2L, resultado.get(1).getId());
 
         verify(categoriaRepository).findAll();
     }

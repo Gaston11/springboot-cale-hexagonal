@@ -19,7 +19,7 @@ public class BCryptPasswordEncoderAdapter implements PasswordEncoderPort {
     }
 
     @Override
-    public boolean matches(String password, String encodedPassword) {
-        return passwordEncoder.matches(password, encodedPassword);
+    public boolean matches(String rawPassword, String encodedPassword) {
+        return passwordEncoder.matches(rawPassword, encodedPassword);
     }
 }
