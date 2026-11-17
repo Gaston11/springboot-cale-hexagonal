@@ -8,8 +8,6 @@ import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.excepciones.GlobalExceptionHandler;
 import com.cale.demo.excepciones.NoAutorizadoException;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.PrioridadRequest;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseDto;
 import com.cale.demo.security.JwtService;
 
@@ -204,11 +202,13 @@ class UsuarioControllerTest {
         response.setId(10L);
         response.setNombre("Pedro");
 
+        Usuario usuario = new Usuario(10L,"Pedro","pedro@email.com", 10, "Gonzalez");
+
         when(actualizarPrioridadUseCase.actualizarPrioridad(
                 eq(10L),
-                any(PrioridadRequest.class),
+                any(Integer.class),
                 eq("pedro@email.com")
-        )).thenReturn(response);
+        )).thenReturn(usuario);
 
         UsernamePasswordAuthenticationToken authentication =
                 new UsernamePasswordAuthenticationToken(
@@ -231,7 +231,7 @@ class UsuarioControllerTest {
 
         verify(actualizarPrioridadUseCase).actualizarPrioridad(
                 eq(10L),
-                any(PrioridadRequest.class),
+                any(Integer.class),
                 eq("pedro@email.com")
         );
     }
@@ -245,7 +245,7 @@ class UsuarioControllerTest {
                 .when(actualizarPrioridadUseCase)
                 .actualizarPrioridad(
                         eq(10L),
-                        any(PrioridadRequest.class),
+                        any(Integer.class),
                         eq("pedro@email.com")
                 );
 
@@ -268,7 +268,7 @@ class UsuarioControllerTest {
 
         verify(actualizarPrioridadUseCase).actualizarPrioridad(
                 eq(10L),
-                any(PrioridadRequest.class),
+                any(Integer.class),
                 eq("pedro@email.com")
         );
     }

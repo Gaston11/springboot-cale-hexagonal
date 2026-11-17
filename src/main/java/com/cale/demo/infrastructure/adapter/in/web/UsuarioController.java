@@ -187,8 +187,23 @@ public class UsuarioController {
     })
 
     @PatchMapping(path = "/{id}/prioridad")
-    public UsuarioResponseDto updatePrioridadDeUsuarioPorId(@PathVariable("id") Long id, @Valid @RequestBody PrioridadRequest prioridad, Authentication authentication){
+    public UsuarioResponseDto updatePrioridadDeUsuarioPorId(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody PrioridadRequest prioridad,
+            Authentication authentication) {
+
         String email = authentication.getName();
-        return this.actualizarPrioridadUseCase.actualizarPrioridad(id,prioridad,email);
+
+        Usuario usuario = this.actualizarPrioridadUseCase.actualizarPrioridad(
+                id,
+                prioridad.getPrioridad(),
+                email
+        );
+
+        UsuarioResponseDto responseDto = new UsuarioResponseDto();
+        responseDto.setId(usuario.getId());
+        responseDto.setNombre(usuario.getNombre());
+
+        return responseDto;
     }
 }

@@ -202,17 +202,16 @@ public class UsuarioServiceTest {
         Usuario usuario = new Usuario(1L,"nombre","otro@mail.com",1,"otro");
         Usuario usuarioActualizado = new Usuario(1L,"nombre","otro@mail.com",3,"otro");
 
-        PrioridadRequest prioridadRequest = new PrioridadRequest();
-        prioridadRequest.setPrioridad(3);
+        Integer prioridad = 3;
 
         when(port.obtenerUsuarioPorMail(email)).thenReturn(Optional.of(usuarioAdmin));
         when(port.obtenerUsuarioPorId(1L)).thenReturn(usuario);
-        when(port.actualizarPrioridad(1L,prioridadRequest.getPrioridad())).thenReturn(usuarioActualizado);
+        when(port.actualizarPrioridad(1L,prioridad)).thenReturn(usuarioActualizado);
 
-        UsuarioResponseDto usuarioResponseDto = actualizarPrioridadService.actualizarPrioridad(1L,prioridadRequest,email);
+        Usuario usuarioActual = actualizarPrioridadService.actualizarPrioridad(1L,prioridad,email);
 
-        Assertions.assertEquals(1L,usuarioResponseDto.getId());
-        Assertions.assertEquals("nombre",usuarioResponseDto.getNombre());
+        Assertions.assertEquals(1L,usuarioActual.getId());
+        Assertions.assertEquals("nombre",usuarioActual.getNombre());
 
     }
 
@@ -226,14 +225,13 @@ public class UsuarioServiceTest {
 
         Usuario usuario = new Usuario(1L,"nombre","otro@mail.com",1,"otro");
 
-        PrioridadRequest prioridadRequest = new PrioridadRequest();
-        prioridadRequest.setPrioridad(3);
+        Integer prioridad = 3;
 
         when(port.obtenerUsuarioPorMail(email)).thenReturn(Optional.of(usuarioActual));
         when(port.obtenerUsuarioPorId(1L)).thenReturn(usuario);
 
-        Assertions.assertThrows(NoAutorizadoException.class, ()-> actualizarPrioridadService.actualizarPrioridad(1L,prioridadRequest,email));
-        verify(port,never()).actualizarPrioridad(1L,prioridadRequest.getPrioridad());
+        Assertions.assertThrows(NoAutorizadoException.class, ()-> actualizarPrioridadService.actualizarPrioridad(1L,prioridad,email));
+        verify(port,never()).actualizarPrioridad(1L,prioridad);
 
     }
 
