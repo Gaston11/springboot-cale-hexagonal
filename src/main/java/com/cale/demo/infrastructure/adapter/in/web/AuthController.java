@@ -1,6 +1,8 @@
 package com.cale.demo.infrastructure.adapter.in.web;
 
+import com.cale.demo.application.port.in.auth.LoginCommand;
 import com.cale.demo.application.port.in.auth.LoginUseCase;
+import com.cale.demo.application.port.in.auth.RegistrarUsuarioCommand;
 import com.cale.demo.application.port.in.auth.RegistrarUsuarioUseCase;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.LoginRequest;
@@ -59,10 +61,19 @@ public class AuthController {
     })
     @PostMapping("/register")
     public UsuarioResponseDto register(@Valid @RequestBody RegisterRequest registerRequest) {
-        Usuario usuario = registrarUsuarioUseCase.register(registerRequest);
+        RegistrarUsuarioCommand command = new RegistrarUsuarioCommand(
+                registerRequest.getNombre(),
+                registerRequest.getApellido(),
+                registerRequest.getEmail(),
+                registerRequest.getPassword()
+        );
+
+        Usuario usuario = registrarUsuarioUseCase.register(command);
+
         UsuarioResponseDto responseDto = new UsuarioResponseDto();
         responseDto.setNombre(usuario.getNombre());
         responseDto.setId(usuario.getId());
+
         return responseDto;
     }
 
@@ -95,8 +106,14 @@ public class AuthController {
     })
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest loginRequest) {
+
+        LoginCommand command = new LoginCommand(
+                loginRequest.getEmail(),
+                loginRequest.getPassword()
+        );
+
         LoginResponse loginResponse = new LoginResponse();
-        loginResponse.setToken(loginUseCase.login(loginRequest));
+        loginResponse.setToken(loginUseCase.login(command));
 
         return loginResponse;
     }

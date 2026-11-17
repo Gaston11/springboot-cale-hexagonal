@@ -3,11 +3,8 @@ package com.cale.demo.infrastructure.adapter.out;
 import com.cale.demo.application.pagination.PageQuery;
 import com.cale.demo.application.pagination.PageResult;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
-import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.excepciones.RecursoNoEncontradoException;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.RegisterRequest;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
 import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuarioRepository;
 import com.cale.demo.infrastructure.persistence.entity.usuario.UsuarioJPAEntity;
 import org.springframework.data.domain.Page;
@@ -35,12 +32,7 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
            return Optional.empty();
         }
 
-        Usuario usuario = new Usuario(usuarioJPAEntity.getId(),usuarioJPAEntity.getNombre(),
-                usuarioJPAEntity.getEmail(),usuarioJPAEntity.getPrioridad(),usuarioJPAEntity.getApellido());
-
-        usuario.setRol(usuarioJPAEntity.getRol());
-        usuario.setPassword(usuarioJPAEntity.getPassword());
-        return Optional.of(usuario);
+        return Optional.of(toDomainWithCredentials(usuarioJPAEntity));
 
     }
 
@@ -52,9 +44,7 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
             throw new RecursoNoEncontradoException("No existe usuario con el id: " + id);
         }
 
-        return new Usuario(usuarioJPAEntity.get().getId(), usuarioJPAEntity.get().getNombre(),
-                usuarioJPAEntity.get().getEmail(),usuarioJPAEntity.get().getPrioridad(),
-                usuarioJPAEntity.get().getApellido());
+        return toDomain(usuarioJPAEntity.get());
     }
 
     @Override
@@ -71,15 +61,7 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
         List<Usuario> usuarios = new ArrayList<>();
 
         for (UsuarioJPAEntity entity : usuarioJPAEntities) {
-            Usuario usuario = new Usuario(
-                    entity.getId(),
-                    entity.getNombre(),
-                    entity.getEmail(),
-                    entity.getPrioridad(),
-                    entity.getApellido()
-            );
-
-            usuarios.add(usuario);
+            usuarios.add(toDomain(entity));
         }
 
         return new PageResult<>(
@@ -97,9 +79,7 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
 
         List<Usuario> usuarios = new ArrayList<>();
         for (UsuarioJPAEntity entity : usuarioJPAEntityList) {
-            Usuario usuario = new Usuario(entity.getId(),entity.getNombre(),
-                    entity.getEmail(),entity.getPrioridad(),entity.getApellido());
-            usuarios.add(usuario);
+            usuarios.add(toDomain(entity));
         }
         return usuarios;
     }
@@ -124,8 +104,7 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
         usuarioJPAEntity.get().setPrioridad(prioridad);
         UsuarioJPAEntity usuarioJPAEntityActualizado = this.usuarioRepository.save(usuarioJPAEntity.get());
 
-        return new Usuario(usuarioJPAEntityActualizado.getId(),usuarioJPAEntityActualizado.getNombre(),
-                usuarioJPAEntityActualizado.getEmail(),usuarioJPAEntityActualizado.getPrioridad(),usuarioJPAEntityActualizado.getApellido());
+        return toDomain(usuarioJPAEntityActualizado);
     }
 
     @Override
@@ -140,12 +119,23 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
 
         usuarioJPAEntity = this.usuarioRepository.save(usuarioJPAEntity);
 
+        return toDomain(usuarioJPAEntity);
+    }
+
+    private Usuario toDomain(UsuarioJPAEntity entity) {
         return new Usuario(
-                usuarioJPAEntity.getId(),
-                usuarioJPAEntity.getNombre(),
-                usuarioJPAEntity.getEmail(),
-                usuarioJPAEntity.getPrioridad(),
-                usuarioJPAEntity.getApellido()
+                entity.getId(),
+                entity.getNombre(),
+                entity.getEmail(),
+                entity.getPrioridad(),
+                entity.getApellido()
         );
+    }
+
+    private Usuario toDomainWithCredentials(UsuarioJPAEntity entity) {
+        Usuario usuario = toDomain(entity);
+        usuario.setRol(entity.getRol());
+        usuario.setPassword(entity.getPassword());
+        return usuario;
     }
 }

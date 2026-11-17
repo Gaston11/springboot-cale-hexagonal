@@ -1,5 +1,7 @@
 package com.cale.demo.hexagonal.application;
 
+import com.cale.demo.application.port.in.auth.LoginCommand;
+import com.cale.demo.application.port.in.auth.RegistrarUsuarioCommand;
 import com.cale.demo.application.port.out.auth.PasswordEncoderPort;
 import com.cale.demo.application.port.out.auth.TokenGeneratorPort;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
@@ -30,19 +32,16 @@ public class AuthServiceTest {
         RegistrarUsuarioService registrarUsuarioService = new RegistrarUsuarioService(usuarioRepositoryPort,
                 passwordEncoder);
 
-        RegisterRequest registerRequest = new RegisterRequest();
-        registerRequest.setEmail("email@mail.com");
-        registerRequest.setPassword("password");
-        registerRequest.setNombre("nombre");
-        registerRequest.setApellido("apellido");
+        RegistrarUsuarioCommand registrarUsuarioCommand = new RegistrarUsuarioCommand("nombre",
+                "apellido","email@mail.com","email@mail.com");
 
         Usuario usuario = new Usuario(1L,"nombre","email@mail.com",10,"apellido");
 
         when(usuarioRepositoryPort.obtenerUsuarioPorMail("email@mail.com")).thenReturn(Optional.empty());
         when(usuarioRepositoryPort.guardar(any(Usuario.class))).thenReturn(usuario);
-        when(passwordEncoder.encode(registerRequest.getPassword())).thenReturn("password_encriptado");
+        when(passwordEncoder.encode(registrarUsuarioCommand.getPassword())).thenReturn("password_encriptado");
 
-        Usuario usuarioActual = registrarUsuarioService.register(registerRequest);
+        Usuario usuarioActual = registrarUsuarioService.register(registrarUsuarioCommand);
 
         Assertions.assertNotNull(usuarioActual);
         Assertions.assertEquals(1L, usuarioActual.getId());
@@ -60,17 +59,14 @@ public class AuthServiceTest {
         RegistrarUsuarioService registrarUsuarioService = new RegistrarUsuarioService(usuarioRepositoryPort,
                 passwordEncoder);
 
-        RegisterRequest registerRequest = new RegisterRequest();
-        registerRequest.setEmail("email@mail.com");
-        registerRequest.setPassword("password");
-        registerRequest.setNombre("nombre");
-        registerRequest.setApellido("apellido");
+        RegistrarUsuarioCommand registrarUsuarioCommand = new RegistrarUsuarioCommand("nombre",
+                "apellido","email@mail.com","email@mail.com");
 
         Usuario usuario = new Usuario(1L,"nombre","email@mail.com",10,"apellido");
 
-        when(usuarioRepositoryPort.obtenerUsuarioPorMail(registerRequest.getEmail())).thenReturn(Optional.of(usuario));
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail(registrarUsuarioCommand.getEmail())).thenReturn(Optional.of(usuario));
 
-        Assertions.assertThrows(RecursoYaExisteException.class, () -> registrarUsuarioService.register(registerRequest));
+        Assertions.assertThrows(RecursoYaExisteException.class, () -> registrarUsuarioService.register(registrarUsuarioCommand));
 
     }
 
@@ -85,15 +81,13 @@ public class AuthServiceTest {
         Usuario usuario = new Usuario(1L,"nombre","email@mail.com",10,"apellido");
         usuario.setPassword("password");
 
-        LoginRequest loginRequest = new LoginRequest();
-        loginRequest.setEmail("email@mail");
-        loginRequest.setPassword("password");
+        LoginCommand loginCommand = new LoginCommand("email@mail","password");
 
-        when(usuarioRepositoryPort.obtenerUsuarioPorMail(loginRequest.getEmail())).thenReturn(Optional.of(usuario));
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail(loginCommand.getEmail())).thenReturn(Optional.of(usuario));
         when(passwordEncoder.matches(anyString(),anyString())).thenReturn(true);
-        when(tokenGeneratorPort.generateToken(loginRequest.getEmail())).thenReturn("token");
+        when(tokenGeneratorPort.generateToken(loginCommand.getEmail())).thenReturn("token");
 
-        String token = loginService.login(loginRequest);
+        String token = loginService.login(loginCommand);
         Assertions.assertEquals("token", token);
 
     }
@@ -109,15 +103,13 @@ public class AuthServiceTest {
         Usuario usuario = new Usuario(1L,"nombre","email@mail.com",10,"apellido");
         usuario.setPassword("password");
 
-        LoginRequest loginRequest = new LoginRequest();
-        loginRequest.setEmail("email@mail");
-        loginRequest.setPassword("password");
+        LoginCommand loginCommand = new LoginCommand("email@mail","password");
 
-        when(usuarioRepositoryPort.obtenerUsuarioPorMail(loginRequest.getEmail())).thenReturn(Optional.of(usuario));
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail(loginCommand.getEmail())).thenReturn(Optional.of(usuario));
         when(passwordEncoder.matches("password_incorrecta","passwordHash")).thenReturn(false);
         //when(tokenGeneratorPort.generateToken(loginRequest.getEmail())).thenReturn("token");
 
-        Assertions.assertThrows(NoAutorizadoException.class, () -> loginService.login(loginRequest));
+        Assertions.assertThrows(NoAutorizadoException.class, () -> loginService.login(loginCommand));
 
     }
 
