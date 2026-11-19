@@ -4,21 +4,16 @@ package com.cale.demo.infrastructure.adapter.out;
 import com.cale.demo.application.pagination.PageQuery;
 import com.cale.demo.application.pagination.PageResult;
 import com.cale.demo.domain.Categoria;
-import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.excepciones.RecursoNoEncontradoException;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
 import com.cale.demo.infrastructure.persistence.entity.categoria.CategoriaJPAEntity;
 import com.cale.demo.infrastructure.persistence.entity.categoria.SpringDataCategoriaRepository;
-import com.cale.demo.infrastructure.persistence.entity.comentario.ComentarioJPAEntity;
-import com.cale.demo.infrastructure.persistence.entity.comentario.SpringDataComentarioRepository;
 import com.cale.demo.infrastructure.persistence.entity.post.PostJPAEntity;
 import com.cale.demo.infrastructure.persistence.entity.post.SpringDataPostRepository;
 import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuarioRepository;
 import com.cale.demo.infrastructure.persistence.entity.usuario.UsuarioJPAEntity;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -50,9 +45,6 @@ class PostRepositoryAdapterTest {
 
     @Mock
     private SpringDataCategoriaRepository categoriaRepository;
-
-    @Mock
-    private SpringDataComentarioRepository comentarioRepository;
 
     @InjectMocks
     private PostRepositoryAdapter adapter;
@@ -98,6 +90,12 @@ class PostRepositoryAdapterTest {
 
         // Assert: comprobamos el resultado
         assertEquals(10L, resultado.getId());
+
+        // El objeto original no debe modificarse
+        assertNull(post.getId());
+
+        // El resultado debe ser un nuevo objeto de dominio
+        assertNotSame(post, resultado);
 
         ArgumentCaptor<PostJPAEntity> captor =
                 ArgumentCaptor.forClass(PostJPAEntity.class);
@@ -322,84 +320,14 @@ class PostRepositoryAdapterTest {
                 entityGuardada.getCategorias().iterator().next().getNombre());
 
         assertEquals(10L, resultado.getId());
-    }
+        assertNotSame(post, resultado);
 
-    @Test
-    void deberiaObtenerComentariosConSusUsuariosCorrectos() {
-        UsuarioJPAEntity juan = new UsuarioJPAEntity();
-        juan.setId(1L);
-        juan.setNombre("Juan");
-        juan.setEmail("juan@mail.com");
-        juan.setPrioridad(5);
-        juan.setApellido("Perez");
-
-        UsuarioJPAEntity pedro = new UsuarioJPAEntity();
-        pedro.setId(2L);
-        pedro.setNombre("Pedro");
-        pedro.setEmail("pedro@mail.com");
-        pedro.setPrioridad(5);
-        pedro.setApellido("Gomez");
-
-        UsuarioJPAEntity maria = new UsuarioJPAEntity();
-        maria.setId(3L);
-        maria.setNombre("Maria");
-        maria.setEmail("maria@mail.com");
-        maria.setPrioridad(5);
-        maria.setApellido("Lopez");
-
-        PostJPAEntity postEntity = new PostJPAEntity();
-        postEntity.setId(10L);
-        postEntity.setTitulo("Post de Juan");
-        postEntity.setDescripcion("Contenido del post");
-        postEntity.setUsuario(juan);
-        postEntity.setCategorias(Set.of());
-
-        ComentarioJPAEntity comentarioPedro = new ComentarioJPAEntity();
-        comentarioPedro.setId(50L);
-        comentarioPedro.setComentario("Comentario de Pedro");
-        comentarioPedro.setUsuario(pedro);
-        comentarioPedro.setPost(postEntity);
-
-        ComentarioJPAEntity comentarioMaria = new ComentarioJPAEntity();
-        comentarioMaria.setId(51L);
-        comentarioMaria.setComentario("Comentario de Maria");
-        comentarioMaria.setUsuario(maria);
-        comentarioMaria.setPost(postEntity);
-
-        when(postRepository.existsById(10L)).thenReturn(true);
-        when(postRepository.getReferenceById(10L)).thenReturn(postEntity);
-        when(comentarioRepository.findByPostId(10L))
-                .thenReturn(List.of(comentarioPedro, comentarioMaria));
-
-        List<Comentario> resultado = adapter.obtenerComentarios(10L);
-
-        assertEquals(2, resultado.size());
-
-        assertEquals("Pedro", resultado.get(0).getUsuario().getNombre());
-        assertEquals("Maria", resultado.get(1).getUsuario().getNombre());
-
-        assertEquals("Comentario de Pedro", resultado.get(0).getComentario());
-        assertEquals("Comentario de Maria", resultado.get(1).getComentario());
-
-        assertEquals("Post de Juan", resultado.get(0).getPost().getTitulo());
-
-        verify(postRepository).existsById(10L);
-        verify(postRepository).getReferenceById(10L);
-        verify(comentarioRepository).findByPostId(10L);
-    }
-
-    @Test
-    void deberiaLanzarExcepcionCuandoElPostNoExisteAlObtenerComentarios() {
-        when(postRepository.existsById(99L)).thenReturn(false);
-
-        assertThrows(
-                RecursoNoEncontradoException.class,
-                () -> adapter.obtenerComentarios(99L)
-        );
-
-        verify(postRepository).existsById(99L);
-        verify(postRepository, never()).getReferenceById(99L);
-        verify(comentarioRepository, never()).findByPostId(99L);
+        assertEquals("Titulo actualizado", resultado.getTitulo());
+        assertEquals("Descripcion actualizada", resultado.getDescripcion());
+        assertEquals(1L, resultado.getUsuario().getId());
+        assertEquals(1, resultado.getCategorias().size());
+        assertEquals("Spring Boot",
+                resultado.getCategorias().iterator().next().getNombre());
     }
 
     @Test

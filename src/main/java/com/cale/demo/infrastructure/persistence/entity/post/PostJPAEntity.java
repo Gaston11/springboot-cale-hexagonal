@@ -28,11 +28,11 @@ public class PostJPAEntity extends AuditableModel {
     private String descripcion;
 
     @NotNull
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id", nullable = false)
     private UsuarioJPAEntity usuario;
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "post_categoria",
             joinColumns = @JoinColumn(name = "post_id", referencedColumnName = "id"),

@@ -2,10 +2,8 @@ package com.cale.demo.application.port.out.post;
 
 import com.cale.demo.application.pagination.PageQuery;
 import com.cale.demo.application.pagination.PageResult;
-import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Post;
 
-import java.util.List;
 
 public interface PostRepositoryPort {
 
@@ -28,7 +26,5 @@ public interface PostRepositoryPort {
     void eliminarPost(Long id);
 
     Post actualizarPost(Post post);
-
-    List<Comentario> obtenerComentarios(Long id);
 
 }

@@ -123,4 +123,77 @@ public class ComentarioRepositoryAdapter implements ComentarioRepositoryPort {
         );
     }
 
+    @Override
+    public List<Comentario> obtenerComentariosPorPostId(Long postId) {
+
+        if (!this.postRepositoryPort.existsById(postId)) {
+            throw new RecursoNoEncontradoException(
+                    "No existe post con el id: " + postId
+            );
+        }
+
+        List<ComentarioJPAEntity> comentarios =
+                this.comentarioRepositoryPort.findByPostId(postId);
+
+        List<Comentario> resultado = new ArrayList<>();
+
+        for (ComentarioJPAEntity comentarioEntity : comentarios) {
+
+            // Usuario que escribió el comentario
+            UsuarioJPAEntity usuarioEntity = comentarioEntity.getUsuario();
+
+            Usuario usuario = new Usuario(
+                    usuarioEntity.getId(),
+                    usuarioEntity.getNombre(),
+                    usuarioEntity.getEmail(),
+                    usuarioEntity.getPrioridad(),
+                    usuarioEntity.getApellido()
+            );
+
+            // Post al que pertenece el comentario
+            PostJPAEntity postEntity = comentarioEntity.getPost();
+
+            UsuarioJPAEntity usuarioPostEntity = postEntity.getUsuario();
+
+            Usuario usuarioPost = new Usuario(
+                    usuarioPostEntity.getId(),
+                    usuarioPostEntity.getNombre(),
+                    usuarioPostEntity.getEmail(),
+                    usuarioPostEntity.getPrioridad(),
+                    usuarioPostEntity.getApellido()
+            );
+
+            // Categorías del post
+            Set<Categoria> categorias = new HashSet<>();
+
+            for (CategoriaJPAEntity categoriaEntity : postEntity.getCategorias()) {
+                categorias.add(new Categoria(
+                        categoriaEntity.getId(),
+                        categoriaEntity.getNombre()
+                ));
+            }
+
+            Post post = new Post(
+                    postEntity.getTitulo(),
+                    postEntity.getDescripcion(),
+                    usuarioPost,
+                    categorias
+            );
+
+            post.setId(postEntity.getId());
+
+            // Comentario de dominio
+            Comentario comentario = new Comentario(
+                    comentarioEntity.getId(),
+                    comentarioEntity.getComentario(),
+                    usuario,
+                    post
+            );
+
+            resultado.add(comentario);
+        }
+
+        return resultado;
+    }
+
 }

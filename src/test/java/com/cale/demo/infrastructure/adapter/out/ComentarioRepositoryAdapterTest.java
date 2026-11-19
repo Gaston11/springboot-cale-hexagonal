@@ -1,9 +1,12 @@
 package com.cale.demo.infrastructure.adapter.out;
 
+import com.cale.demo.domain.Categoria;
 import com.cale.demo.domain.Comentario;
+import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.excepciones.RecursoNoEncontradoException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
+import com.cale.demo.infrastructure.persistence.entity.categoria.CategoriaJPAEntity;
 import com.cale.demo.infrastructure.persistence.entity.comentario.ComentarioJPAEntity;
 import com.cale.demo.infrastructure.persistence.entity.comentario.SpringDataComentarioRepository;
 import com.cale.demo.infrastructure.persistence.entity.post.PostJPAEntity;
@@ -18,6 +21,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -256,5 +260,130 @@ class ComentarioRepositoryAdapterTest {
 
         assertEquals(50L, resultado.getId());
         assertEquals(2L, resultado.getUsuario().getId());
+    }
+
+    @Test
+    void deberiaObtenerComentariosDeUnPostCorrectamente() {
+
+        // Usuario propietario del post
+        UsuarioJPAEntity juan = new UsuarioJPAEntity();
+        juan.setId(1L);
+        juan.setNombre("Juan");
+        juan.setApellido("Perez");
+        juan.setEmail("juan@mail.com");
+        juan.setPrioridad(5);
+
+        // Usuarios que escribieron los comentarios
+        UsuarioJPAEntity pedro = new UsuarioJPAEntity();
+        pedro.setId(2L);
+        pedro.setNombre("Pedro");
+        pedro.setApellido("Gomez");
+        pedro.setEmail("pedro@mail.com");
+        pedro.setPrioridad(5);
+
+        UsuarioJPAEntity maria = new UsuarioJPAEntity();
+        maria.setId(3L);
+        maria.setNombre("Maria");
+        maria.setApellido("Lopez");
+        maria.setEmail("maria@mail.com");
+        maria.setPrioridad(5);
+
+        CategoriaJPAEntity categoria =
+                new CategoriaJPAEntity("Tecnologia");
+        categoria.setId(4L);
+
+        PostJPAEntity post = new PostJPAEntity();
+        post.setId(10L);
+        post.setTitulo("Post de Juan");
+        post.setDescripcion("Contenido del post");
+        post.setUsuario(juan);
+        post.setCategorias(Set.of(categoria));
+
+        ComentarioJPAEntity comentarioPedro = new ComentarioJPAEntity();
+        comentarioPedro.setId(50L);
+        comentarioPedro.setComentario("Comentario de Pedro");
+        comentarioPedro.setUsuario(pedro);
+        comentarioPedro.setPost(post);
+
+        ComentarioJPAEntity comentarioMaria = new ComentarioJPAEntity();
+        comentarioMaria.setId(51L);
+        comentarioMaria.setComentario("Comentario de Maria");
+        comentarioMaria.setUsuario(maria);
+        comentarioMaria.setPost(post);
+
+        when(postRepository.existsById(10L)).thenReturn(true);
+
+        when(comentarioRepository.findByPostId(10L))
+                .thenReturn(List.of(comentarioPedro, comentarioMaria));
+
+        // Act
+        List<Comentario> resultado =
+                adapter.obtenerComentariosPorPostId(10L);
+
+        // Assert
+        assertEquals(2, resultado.size());
+
+        assertEquals(50L, resultado.get(0).getId());
+        assertEquals("Comentario de Pedro",
+                resultado.get(0).getComentario());
+        assertEquals("Pedro",
+                resultado.get(0).getUsuario().getNombre());
+
+        assertEquals(51L, resultado.get(1).getId());
+        assertEquals("Comentario de Maria",
+                resultado.get(1).getComentario());
+        assertEquals("Maria",
+                resultado.get(1).getUsuario().getNombre());
+
+        Post postResultado = resultado.get(0).getPost();
+
+        assertEquals(10L, postResultado.getId());
+        assertEquals("Post de Juan", postResultado.getTitulo());
+        assertEquals(1L, postResultado.getUsuario().getId());
+
+        assertEquals(1, postResultado.getCategorias().size());
+
+        Categoria categoriaResultado =
+                postResultado.getCategorias().iterator().next();
+
+        assertEquals(4L, categoriaResultado.getId());
+        assertEquals("Tecnologia", categoriaResultado.getNombre());
+
+        verify(postRepository).existsById(10L);
+        verify(comentarioRepository).findByPostId(10L);
+    }
+
+    @Test
+    void deberiaLanzarExcepcionCuandoElPostNoExisteAlObtenerComentarios() {
+
+        when(postRepository.existsById(99L)).thenReturn(false);
+
+        assertThrows(
+                RecursoNoEncontradoException.class,
+                () -> adapter.obtenerComentariosPorPostId(99L)
+        );
+
+        verify(postRepository).existsById(99L);
+
+        verify(comentarioRepository, never())
+                .findByPostId(99L);
+    }
+
+    @Test
+    void deberiaRetornarListaVaciaCuandoElPostNoTieneComentarios() {
+
+        when(postRepository.existsById(10L)).thenReturn(true);
+
+        when(comentarioRepository.findByPostId(10L))
+                .thenReturn(List.of());
+
+        List<Comentario> resultado =
+                adapter.obtenerComentariosPorPostId(10L);
+
+        assertNotNull(resultado);
+        assertTrue(resultado.isEmpty());
+
+        verify(postRepository).existsById(10L);
+        verify(comentarioRepository).findByPostId(10L);
     }
 }
