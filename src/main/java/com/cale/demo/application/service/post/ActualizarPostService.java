@@ -11,6 +11,7 @@ import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.excepciones.NoAutorizadoException;
+import com.cale.demo.excepciones.OperacionInvalidaException;
 import com.cale.demo.excepciones.RecursoNoEncontradoException;
 import org.springframework.stereotype.Service;
 
@@ -63,6 +64,13 @@ public class ActualizarPostService implements ActualizarPostUseCase {
         post.setDescripcion(command.getDescripcion());
 
         Set<Categoria> categorias = new HashSet<>();
+
+        if (command.getCategoriaIds() == null ||
+                command.getCategoriaIds().isEmpty()) {
+            throw new OperacionInvalidaException(
+                    "El post debe tener al menos una categoría"
+            );
+        }
 
         for (Long categoriaId : command.getCategoriaIds()) {
 

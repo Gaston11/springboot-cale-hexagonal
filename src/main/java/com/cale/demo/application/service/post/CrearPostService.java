@@ -8,11 +8,12 @@ import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Categoria;
 import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Usuario;
+import com.cale.demo.excepciones.NoAutorizadoException;
+import com.cale.demo.excepciones.OperacionInvalidaException;
 import com.cale.demo.excepciones.RecursoNoEncontradoException;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
-import java.util.Optional;
 import java.util.Set;
 
 @Service
@@ -36,7 +37,17 @@ public class CrearPostService implements CrearPostUseCase {
         String titulo = command.getTitulo();
         String descripcion = command.getDescripcion();
 
-        Optional<Usuario> usuario = usuarioRepositoryPort.obtenerUsuarioPorMail(email);
+        Usuario usuario = usuarioRepositoryPort.obtenerUsuarioPorMail(email)
+                .orElseThrow(() ->
+                        new NoAutorizadoException("Usuario no autorizado")
+                );
+
+        if (command.getCategoriaIds() == null ||
+                command.getCategoriaIds().isEmpty()) {
+            throw new OperacionInvalidaException(
+                    "El post debe tener al menos una categoría"
+            );
+        }
 
         Set<Long> categoriasId = command.getCategoriaIds();
 
@@ -53,7 +64,7 @@ public class CrearPostService implements CrearPostUseCase {
             );
         });
 
-        Post post = new Post(titulo, descripcion, usuario.get(), categorias);
+        Post post = new Post(titulo, descripcion, usuario, categorias);
 
         return postRepositoryPort.createPost(post);
     }

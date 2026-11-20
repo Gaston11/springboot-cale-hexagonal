@@ -2,6 +2,7 @@ package com.cale.demo.infrastructure.adapter.in.web.dto.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
 import java.util.Set;
@@ -27,7 +28,7 @@ public class PostRequestDto {
             description = "Ids de las categorias asociadas al post",
             example = "[1, 2]"
     )
-    @NotNull
+    @NotEmpty
     private Set<Long> categoriaIds;
 
     public Set<Long> getCategoriaIds() {

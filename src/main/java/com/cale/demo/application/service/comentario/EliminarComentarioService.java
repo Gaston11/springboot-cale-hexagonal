@@ -24,12 +24,19 @@ public class EliminarComentarioService implements EliminarComentarioUseCase {
 
     @Override
     public void eliminarComentario(long id, String email) {
-        Optional<Usuario> usuarioActual = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
+        Usuario usuarioActual = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email)
+                .orElseThrow(() -> new NoAutorizadoException(
+                        "Usuario no encontrado"
+                ));
         Usuario usuarioDelComentario = this.comentarioRepositoryPort.obtenerUsuario(id);
 
-        if (usuarioActual.get().getId() != usuarioDelComentario.getId() &&
-            usuarioActual.get().getRol() != Rol.ADMIN) {
-            throw new NoAutorizadoException("No Autorizado para eliminar comentario");
+        boolean esPropietario = usuarioActual.getId().equals(usuarioDelComentario.getId());
+        boolean esAdmin = usuarioActual.getRol() == Rol.ADMIN;
+
+        if (!esPropietario && !esAdmin) {
+            throw new NoAutorizadoException(
+                    "No autorizado a editar comentario"
+            );
         }
 
         this.comentarioRepositoryPort.eliminarComentario(id);

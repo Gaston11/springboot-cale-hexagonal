@@ -10,8 +10,6 @@ import com.cale.demo.application.service.auth.RegistrarUsuarioService;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.excepciones.NoAutorizadoException;
 import com.cale.demo.excepciones.RecursoYaExisteException;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.LoginRequest;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.RegisterRequest;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -33,7 +31,7 @@ public class AuthServiceTest {
                 passwordEncoder);
 
         RegistrarUsuarioCommand registrarUsuarioCommand = new RegistrarUsuarioCommand("nombre",
-                "apellido","email@mail.com","email@mail.com");
+                "apellido","email@mail.com","password");
 
         Usuario usuario = new Usuario(1L,"nombre","email@mail.com",10,"apellido");
 
@@ -60,7 +58,7 @@ public class AuthServiceTest {
                 passwordEncoder);
 
         RegistrarUsuarioCommand registrarUsuarioCommand = new RegistrarUsuarioCommand("nombre",
-                "apellido","email@mail.com","email@mail.com");
+                "apellido","email@mail.com","pasword");
 
         Usuario usuario = new Usuario(1L,"nombre","email@mail.com",10,"apellido");
 

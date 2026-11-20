@@ -9,14 +9,13 @@ import com.cale.demo.application.port.out.comentario.ComentarioRepositoryPort;
 import com.cale.demo.application.port.out.post.PostRepositoryPort;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.application.service.comentario.CrearComentarioService;
-import com.cale.demo.application.service.comentario.ObtenerComentariosService;
 import com.cale.demo.application.service.post.*;
 import com.cale.demo.domain.*;
 import com.cale.demo.excepciones.NoAutorizadoException;
+import com.cale.demo.excepciones.OperacionInvalidaException;
 import com.cale.demo.excepciones.RecursoNoEncontradoException;
 import com.cale.demo.infrastructure.adapter.out.PostRepositoryAdapter;
 import com.cale.demo.infrastructure.persistence.entity.categoria.SpringDataCategoriaRepository;
-import com.cale.demo.infrastructure.persistence.entity.comentario.SpringDataComentarioRepository;
 import com.cale.demo.infrastructure.persistence.entity.post.SpringDataPostRepository;
 import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuarioRepository;
 import org.junit.jupiter.api.Assertions;
@@ -62,6 +61,49 @@ public class PostServiceTest {
         Assertions.assertEquals(postResponse.getUsuario().getNombre(),usuario.getNombre());
         Assertions.assertEquals("mail@mail.com",usuario.getEmail());
         Assertions.assertEquals(9L, postResponse.getId());
+    }
+
+    @Test
+    public void crearPostDebeLanzarExcepcionSiCategoriasSonNull(){
+        PostRepositoryPort postRepositoryPort = Mockito.mock(PostRepositoryPort.class);
+        CategoriaRepositoryPort categoriaRepositoryPort = Mockito.mock(CategoriaRepositoryPort.class);
+        UsuarioRepositoryPort usuarioRepositoryPort = Mockito.mock(UsuarioRepositoryPort.class);
+        CrearPostService postService = new CrearPostService(postRepositoryPort,
+                usuarioRepositoryPort, categoriaRepositoryPort);
+
+        Set<Long> categoriasId =null;
+        CrearPostCommand crearPostCommand = new CrearPostCommand("test","Test Test",categoriasId);
+
+        Usuario usuario = new Usuario(10L,"Gas","mail@mail.com",1,"prueba");
+
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(Optional.of(usuario));
+
+        Assertions.assertThrows( OperacionInvalidaException.class, ()->
+                postService.createPost(crearPostCommand,"mail@mail.com"));
+
+        verify(postRepositoryPort, never()).createPost(any(Post.class));
+
+    }
+
+    @Test
+    public void crearPostDebeLanzarExcepcionSiCategoriasEstanVacias(){
+        PostRepositoryPort postRepositoryPort = Mockito.mock(PostRepositoryPort.class);
+        CategoriaRepositoryPort categoriaRepositoryPort = Mockito.mock(CategoriaRepositoryPort.class);
+        UsuarioRepositoryPort usuarioRepositoryPort = Mockito.mock(UsuarioRepositoryPort.class);
+        CrearPostService postService = new CrearPostService(postRepositoryPort,
+                usuarioRepositoryPort, categoriaRepositoryPort);
+
+        Set<Long> categoriasId =new HashSet<>();
+        CrearPostCommand crearPostCommand = new CrearPostCommand("test","Test Test",categoriasId);
+
+        Usuario usuario = new Usuario(10L,"Gas","mail@mail.com",1,"prueba");
+
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com")).thenReturn(Optional.of(usuario));
+
+        Assertions.assertThrows( OperacionInvalidaException.class, ()->
+                postService.createPost(crearPostCommand,"mail@mail.com"));
+
+        verify(postRepositoryPort, never()).createPost(any(Post.class));
     }
 
     @Test
@@ -210,7 +252,6 @@ public class PostServiceTest {
                 Mockito.mock(SpringDataPostRepository.class);
         SpringDataUsuarioRepository usuarioRepository = Mockito.mock(SpringDataUsuarioRepository.class);
         SpringDataCategoriaRepository categoriaRepository = Mockito.mock(SpringDataCategoriaRepository.class);
-        SpringDataComentarioRepository comentarioRepository = Mockito.mock(SpringDataComentarioRepository.class);
 
         PostRepositoryAdapter adapter =
                 new PostRepositoryAdapter(repository, usuarioRepository, categoriaRepository);
@@ -322,14 +363,27 @@ public class PostServiceTest {
         Categoria categoria = new Categoria("java");
         Categoria categoria2 = new Categoria("python");
 
-        Set<Categoria> categorias = new HashSet<>();
-        categorias.add(categoria);
+        Set<Categoria> categoriasOriginales = new HashSet<>();
+        categoriasOriginales.add(categoria);
 
-        Post post = new Post("titulo","descripción",usuario,categorias);
+        Post post = new Post(
+                "titulo",
+                "descripción",
+                usuario,
+                categoriasOriginales
+        );
         post.setId(1L);
 
-        categorias.add(categoria2);
-        Post postActualizado = new Post("titulo Actualizado","descripción Actualizada",usuario,categorias);
+        Set<Categoria> categoriasEsperadas = new HashSet<>();
+        categoriasEsperadas.add(categoria);
+        categoriasEsperadas.add(categoria2);
+
+        Post postActualizado = new Post(
+                "titulo Actualizado",
+                "descripción Actualizada",
+                usuario,
+                categoriasEsperadas
+        );
 
         Set<Long> categoriasActualizada = new HashSet<>();
         categoriasActualizada.add(1L);
@@ -409,9 +463,18 @@ public class PostServiceTest {
         categorias.add(categoria);
         categorias.add(categoria2);
 
-        Post post = new Post("titulo","descripción",usuario,categorias);
-        categorias.remove(categoria2);
-        Post postActualizado = new Post("titulo Actualizado","descripción Actualizada",usuario,categorias);
+        Post post = new Post("titulo", "descripción", usuario, categorias);
+        post.setId(1L);
+
+        Set<Categoria> categoriasEsperadas = new HashSet<>();
+        categoriasEsperadas.add(categoria);
+
+        Post postActualizado = new Post(
+                "titulo Actualizado",
+                "descripción Actualizada",
+                usuario,
+                categoriasEsperadas
+        );
 
         Set<Long> categoriasActualizada = new HashSet<>();
         categoriasActualizada.add(1L);
@@ -461,40 +524,185 @@ public class PostServiceTest {
 
     }
 
-    /*
     @Test
-    public void obtenerComentarios() {
-        ComentarioRepositoryPort comentarioRepositoryPort = Mockito.mock(ComentarioRepositoryPort.class);
-        PostRepositoryPort postRepositoryPort = Mockito.mock(PostRepositoryPort.class);
+    void usuarioPuedeReemplazarLasCategoriasDeSuPost() {
 
-        ObtenerComentariosService obtenerComentariosService = new ObtenerComentariosService(comentarioRepositoryPort);
+        PostRepositoryPort postRepositoryPort =
+                Mockito.mock(PostRepositoryPort.class);
+        UsuarioRepositoryPort usuarioRepositoryPort =
+                Mockito.mock(UsuarioRepositoryPort.class);
+        CategoriaRepositoryPort categoriaRepositoryPort =
+                Mockito.mock(CategoriaRepositoryPort.class);
 
-        Usuario usuario = new Usuario(10L,"Usuario","mail@mail.com",1,"prueba");
-        Categoria categoria = new Categoria("java");
-        Set<Categoria> categorias = new HashSet<>();
-        categorias.add(categoria);
+        ActualizarPostService postService = new ActualizarPostService(
+                postRepositoryPort,
+                usuarioRepositoryPort,
+                categoriaRepositoryPort
+        );
 
-        Post post = new Post("titulo","descripción",usuario,categorias);
+        Usuario usuario = new Usuario(
+                10L, "Usuario", "mail@mail.com", 1, "prueba"
+        );
+
+        Categoria java = new Categoria("java");
+        Categoria python = new Categoria("python");
+
+        Set<Categoria> categoriasOriginales = new HashSet<>();
+        categoriasOriginales.add(java);
+        categoriasOriginales.add(python);
+
+        Post post = new Post(
+                "titulo",
+                "descripción",
+                usuario,
+                categoriasOriginales
+        );
         post.setId(1L);
 
-        Comentario comentario1 = new Comentario(10L,"Muy bueno!!!",usuario,post);
+        Set<Long> categoriasActualizadas = new HashSet<>();
+        categoriasActualizadas.add(1L);
 
-        Comentario comentario2 = new Comentario(10L,"Excelente",usuario,post);
+        ActualizarPostCommand command = new ActualizarPostCommand(
+                "titulo actualizado",
+                "descripción actualizada",
+                categoriasActualizadas
+        );
 
-        List<Comentario> comentarioResponseList = new ArrayList<>();
-        comentarioResponseList.add(comentario1);
-        comentarioResponseList.add(comentario2);
+        when(postRepositoryPort.findPostById(1L))
+                .thenReturn(post);
 
-        when(postRepositoryPort.findPostById(1L)).thenReturn(post);
-        when(postRepositoryPort.obtenerComentarios(1L)).thenReturn(comentarioResponseList);
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com"))
+                .thenReturn(Optional.of(usuario));
 
-        List<Comentario> comentarioResponseListActual = obtenerComentariosService.obtenerComentarios(1L);
+        when(categoriaRepositoryPort.buscarPorId(1L))
+                .thenReturn(Optional.of(java));
 
-        Assertions.assertFalse(comentarioResponseListActual.isEmpty());
-        Assertions.assertEquals("Muy bueno!!!",comentarioResponseListActual.get(0).getComentario());
-        Assertions.assertEquals("Excelente",comentarioResponseListActual.get(1).getComentario());
+        when(postRepositoryPort.actualizarPost(any(Post.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
+        Post resultado = postService.actualizarPost(
+                command,
+                1L,
+                "mail@mail.com"
+        );
+
+        Assertions.assertEquals(1, resultado.getCategorias().size());
+        Assertions.assertTrue(resultado.getCategorias().contains(java));
+        Assertions.assertFalse(resultado.getCategorias().contains(python));
+
+        verify(postRepositoryPort).actualizarPost(post);
     }
 
-     */
+    @Test
+    void lanzaExcepcionSiUsuarioReemplazaLasCategoriasDeSuPostConCategoriasNulas() {
+
+        PostRepositoryPort postRepositoryPort =
+                Mockito.mock(PostRepositoryPort.class);
+        UsuarioRepositoryPort usuarioRepositoryPort =
+                Mockito.mock(UsuarioRepositoryPort.class);
+        CategoriaRepositoryPort categoriaRepositoryPort =
+                Mockito.mock(CategoriaRepositoryPort.class);
+
+        ActualizarPostService postService = new ActualizarPostService(
+                postRepositoryPort,
+                usuarioRepositoryPort,
+                categoriaRepositoryPort
+        );
+
+        Usuario usuario = new Usuario(
+                10L, "Usuario", "mail@mail.com", 1, "prueba"
+        );
+
+        Categoria java = new Categoria("java");
+        Categoria python = new Categoria("python");
+
+        Set<Categoria> categoriasOriginales = new HashSet<>();
+        categoriasOriginales.add(java);
+        categoriasOriginales.add(python);
+
+        Post post = new Post(
+                "titulo",
+                "descripción",
+                usuario,
+                categoriasOriginales
+        );
+        post.setId(1L);
+
+        Set<Long> categoriasActualizadas = null;
+
+
+        ActualizarPostCommand command = new ActualizarPostCommand(
+                "titulo actualizado",
+                "descripción actualizada",
+                categoriasActualizadas
+        );
+
+        when(postRepositoryPort.findPostById(1L))
+                .thenReturn(post);
+
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com"))
+                .thenReturn(Optional.of(usuario));
+
+        Assertions.assertThrows(OperacionInvalidaException.class,
+                ()-> postService.actualizarPost(command,1L,"mail@mail.com"));
+
+        verify(postRepositoryPort, never()).actualizarPost(any(Post.class));
+    }
+
+    @Test
+    void lanzaExcepcionSiUsuarioReemplazaLasCategoriasDeSuPostConCategoriasVacias() {
+
+        PostRepositoryPort postRepositoryPort =
+                Mockito.mock(PostRepositoryPort.class);
+        UsuarioRepositoryPort usuarioRepositoryPort =
+                Mockito.mock(UsuarioRepositoryPort.class);
+        CategoriaRepositoryPort categoriaRepositoryPort =
+                Mockito.mock(CategoriaRepositoryPort.class);
+
+        ActualizarPostService postService = new ActualizarPostService(
+                postRepositoryPort,
+                usuarioRepositoryPort,
+                categoriaRepositoryPort
+        );
+
+        Usuario usuario = new Usuario(
+                10L, "Usuario", "mail@mail.com", 1, "prueba"
+        );
+
+        Categoria java = new Categoria("java");
+        Categoria python = new Categoria("python");
+
+        Set<Categoria> categoriasOriginales = new HashSet<>();
+        categoriasOriginales.add(java);
+        categoriasOriginales.add(python);
+
+        Post post = new Post(
+                "titulo",
+                "descripción",
+                usuario,
+                categoriasOriginales
+        );
+        post.setId(1L);
+
+        Set<Long> categoriasActualizadas = new HashSet<>();
+
+
+        ActualizarPostCommand command = new ActualizarPostCommand(
+                "titulo actualizado",
+                "descripción actualizada",
+                categoriasActualizadas
+        );
+
+        when(postRepositoryPort.findPostById(1L))
+                .thenReturn(post);
+
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail("mail@mail.com"))
+                .thenReturn(Optional.of(usuario));
+
+        Assertions.assertThrows(OperacionInvalidaException.class,
+                ()-> postService.actualizarPost(command,1L,"mail@mail.com"));
+
+        verify(postRepositoryPort, never()).actualizarPost(any(Post.class));
+    }
+
 }

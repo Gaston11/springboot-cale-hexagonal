@@ -20,8 +20,10 @@ public class EliminarUsuarioService implements EliminarUsuarioUseCase {
 
     @Override
     public void eliminarUsuario(Long id, String email) {
-        Optional<Usuario> usuario = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
-        if (usuario.get().getRol() != Rol.ADMIN){
+        Usuario usuario = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email)
+                .orElseThrow(() -> new NoAutorizadoException("Usuario no autorizado"));
+
+        if (usuario.getRol() != Rol.ADMIN){
             throw new NoAutorizadoException("No se puede eliminar usuario.");
         }
 

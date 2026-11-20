@@ -135,10 +135,11 @@ public class ComentarioServiceTest {
         when(usuarioRepositoryPort.obtenerUsuarioPorMail("AJENO@mail.com")).thenReturn(Optional.of(usuarioAjeno));
         when(comentarioRepositoryPort.obtenerUsuario(1L)).thenReturn(usuario);
 
-        verify(comentarioRepositoryPort,never()).editarComentario(comentarioRequestDto.getComentario(),1L);
-
         Assertions.assertThrows(NoAutorizadoException.class, () -> actualizarComentarioService.editarComentario(1L,comentarioRequestDto.getComentario(),
                 "AJENO@mail.com"));
+
+        verify(comentarioRepositoryPort,never()).editarComentario(comentarioRequestDto.getComentario(),1L);
+
 
     }
 
@@ -175,7 +176,6 @@ public class ComentarioServiceTest {
 
         Assertions.assertEquals("Comentario Actualizado",comentarioActual.getComentario());
         Assertions.assertEquals(usuario,comentarioActual.getUsuario());
-
     }
 
 }

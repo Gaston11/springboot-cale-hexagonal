@@ -1,6 +1,7 @@
 package com.cale.demo.infrastructure.adapter.in.web.dto.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 @Schema(description = "Datos necesarios para loguear un usuario")
@@ -11,6 +12,7 @@ public class LoginRequest {
             example = "gaston@mail.com"
     )
     @NotBlank
+    @Email(message = "El email debe tener un formato válido")
     String email;
 
     @Schema(

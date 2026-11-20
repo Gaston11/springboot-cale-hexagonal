@@ -7,11 +7,8 @@ import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.excepciones.GlobalExceptionHandler;
-import com.cale.demo.excepciones.NoAutorizadoException;
 import com.cale.demo.excepciones.RecursoNoEncontradoException;
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
 import com.cale.demo.security.JwtService;
-import com.cale.demo.services.ComentarioService;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,10 +39,6 @@ class ComentarioControllerTest {
 
     @MockitoBean
     private ActualizarComentarioUseCase actualizarComentarioUseCase;
-
-    // Dependencia presente en el controller mediante @Autowired
-    @MockitoBean
-    private ComentarioService comentarioService;
 
     // Dependencias necesarias para el contexto
     @MockitoBean

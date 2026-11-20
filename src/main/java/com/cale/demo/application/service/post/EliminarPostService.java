@@ -9,13 +9,11 @@ import com.cale.demo.domain.Usuario;
 import com.cale.demo.excepciones.NoAutorizadoException;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
 @Service
 public class EliminarPostService implements EliminarPostUseCase {
 
-    private PostRepositoryPort postRepositoryPort;
-    private UsuarioRepositoryPort usuarioRepositoryPort;
+    final PostRepositoryPort postRepositoryPort;
+    final UsuarioRepositoryPort usuarioRepositoryPort;
 
     public EliminarPostService(PostRepositoryPort postRepositoryPort, UsuarioRepositoryPort usuarioRepositoryPort) {
         this.postRepositoryPort = postRepositoryPort;
@@ -25,11 +23,18 @@ public class EliminarPostService implements EliminarPostUseCase {
 
     @Override
     public void eliminarPost(Long id, String email) {
-        Optional<Usuario> usuario = this.usuarioRepositoryPort.obtenerUsuarioPorMail(email);
-        Post post = this.postRepositoryPort.findPostById(id);
-        if (!post.getUsuario().getId().equals(usuario.get().getId()) &&
-            usuario.get().getRol() != Rol.ADMIN) {
-            throw new NoAutorizadoException("No autorizado, no puedes eliminar el post");
+        Usuario usuario = usuarioRepositoryPort.obtenerUsuarioPorMail(email)
+                .orElseThrow(() ->
+                        new NoAutorizadoException("Usuario no autorizado")
+                );
+
+        Post post = postRepositoryPort.findPostById(id);
+
+        if (!post.getUsuario().getId().equals(usuario.getId()) &&
+                usuario.getRol() != Rol.ADMIN) {
+            throw new NoAutorizadoException(
+                    "No autorizado, no puedes eliminar el post"
+            );
         }
         this.postRepositoryPort.eliminarPost(id);
     }
