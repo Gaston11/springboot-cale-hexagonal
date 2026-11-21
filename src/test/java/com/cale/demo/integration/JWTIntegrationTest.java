@@ -1,6 +1,7 @@
-package com.cale.demo.integrationTest;
+package com.cale.demo.integration;
 
-import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
+import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
+import com.cale.demo.domain.Usuario;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,50 +19,39 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 @Transactional
 public class JWTIntegrationTest extends IntegrationTestBase {
-    /*
 
     @Autowired
-    private UsuarioRepository usuarioRepository;
+    private UsuarioRepositoryPort usuarioRepositoryPort;
 
     @Test
     void crearPostSinAutorizacionDevuelve403() throws Exception {
 
-        PostRequestDto postRequestDto = new PostRequestDto();
-        postRequestDto.setTitulo("Post 1");
-        postRequestDto.setDescripcion("Descripcion 1");
-        //postRequestDto.setCategoriaIds(Set.of(categoria.getId()));
-
         mockMvc.perform(post("/post")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(postRequestDto)))
+                        .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isForbidden());
-
     }
 
     @Test
     void crearPostConTokenFalsoDevuelve401() throws Exception {
 
-        PostRequestDto postRequestDto = new PostRequestDto();
-        postRequestDto.setTitulo("Post 1");
-        postRequestDto.setDescripcion("Descripcion 1");
-        //postRequestDto.setCategoriaIds(Set.of(categoria.getId()));
-
         mockMvc.perform(post("/post")
-                        .header("Authorization", "Bearer " + "tokenFalso")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(postRequestDto)))
+                        .header("Authorization", "Bearer tokenFalso")
+                        .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isUnauthorized());
-
     }
 
     @Test
     void tokenValidoPeroUsuarioNoExisteDevuelve401() throws Exception {
+
         registrarUsuario("gaston@mail.com");
 
         String token = obtenerToken("gaston@mail.com", "123456");
-        Long usuarioId = obtenerIdPorEmail("gaston@mail.com");
 
-        usuarioRepository.deleteById(usuarioId);
+        Usuario usuario = usuarioRepositoryPort
+                .obtenerUsuarioPorMail("gaston@mail.com")
+                .orElseThrow();
+
+        usuarioRepositoryPort.eliminarUsuario(usuario.getId());
 
         mockMvc.perform(get("/post")
                         .header("Authorization", "Bearer " + token))
@@ -70,10 +60,10 @@ public class JWTIntegrationTest extends IntegrationTestBase {
 
     @Test
     void autorizacionConEsquemaIncorrectoDevuelve403() throws Exception {
+
         mockMvc.perform(get("/post")
                         .header("Authorization", "Basic abc123"))
                 .andExpect(status().isForbidden());
     }
 
-     */
 }

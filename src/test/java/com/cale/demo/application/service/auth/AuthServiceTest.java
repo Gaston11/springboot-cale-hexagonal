@@ -1,14 +1,12 @@
-package com.cale.demo.hexagonal.application;
+package com.cale.demo.application.service.auth;
 
 import com.cale.demo.application.port.in.auth.LoginCommand;
 import com.cale.demo.application.port.in.auth.RegistrarUsuarioCommand;
 import com.cale.demo.application.port.out.auth.PasswordEncoderPort;
 import com.cale.demo.application.port.out.auth.TokenGeneratorPort;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
-import com.cale.demo.application.service.auth.LoginService;
-import com.cale.demo.application.service.auth.RegistrarUsuarioService;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.excepciones.NoAutorizadoException;
+import com.cale.demo.excepciones.CredencialesInvalidasException;
 import com.cale.demo.excepciones.RecursoYaExisteException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -18,7 +16,7 @@ import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 public class AuthServiceTest {
 
@@ -46,6 +44,8 @@ public class AuthServiceTest {
         Assertions.assertEquals("nombre", usuarioActual.getNombre());
         Assertions.assertEquals("apellido", usuarioActual.getApellido());
         Assertions.assertEquals(10,usuarioActual.getPrioridad());
+        verify(passwordEncoder).encode("password");
+        verify(usuarioRepositoryPort).guardar(any(Usuario.class));
 
     }
 
@@ -79,14 +79,17 @@ public class AuthServiceTest {
         Usuario usuario = new Usuario(1L,"nombre","email@mail.com",10,"apellido");
         usuario.setPassword("password");
 
-        LoginCommand loginCommand = new LoginCommand("email@mail","password");
+        LoginCommand loginCommand = new LoginCommand("email@mail.com","password");
 
         when(usuarioRepositoryPort.obtenerUsuarioPorMail(loginCommand.getEmail())).thenReturn(Optional.of(usuario));
-        when(passwordEncoder.matches(anyString(),anyString())).thenReturn(true);
+        when(passwordEncoder.matches("password", "password"))
+                .thenReturn(true);
         when(tokenGeneratorPort.generateToken(loginCommand.getEmail())).thenReturn("token");
 
         String token = loginService.login(loginCommand);
         Assertions.assertEquals("token", token);
+        verify(passwordEncoder).matches("password", "password");
+        verify(tokenGeneratorPort).generateToken("email@mail.com");
 
     }
 
@@ -99,15 +102,23 @@ public class AuthServiceTest {
         LoginService loginService = new LoginService(usuarioRepositoryPort,passwordEncoder,tokenGeneratorPort);
 
         Usuario usuario = new Usuario(1L,"nombre","email@mail.com",10,"apellido");
-        usuario.setPassword("password");
+        usuario.setPassword("passwordHash");
 
-        LoginCommand loginCommand = new LoginCommand("email@mail","password");
+        LoginCommand loginCommand =
+                new LoginCommand("email@mail.com", "password");
 
-        when(usuarioRepositoryPort.obtenerUsuarioPorMail(loginCommand.getEmail())).thenReturn(Optional.of(usuario));
-        when(passwordEncoder.matches("password_incorrecta","passwordHash")).thenReturn(false);
-        //when(tokenGeneratorPort.generateToken(loginRequest.getEmail())).thenReturn("token");
+        when(usuarioRepositoryPort.obtenerUsuarioPorMail(loginCommand.getEmail()))
+                .thenReturn(Optional.of(usuario));
 
-        Assertions.assertThrows(NoAutorizadoException.class, () -> loginService.login(loginCommand));
+        when(passwordEncoder.matches("password", "passwordHash"))
+                .thenReturn(false);
+
+        Assertions.assertThrows(
+                CredencialesInvalidasException.class,
+                () -> loginService.login(loginCommand)
+        );
+
+        verify(tokenGeneratorPort, never()).generateToken(anyString());
 
     }
 

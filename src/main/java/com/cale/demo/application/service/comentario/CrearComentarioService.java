@@ -1,6 +1,6 @@
 package com.cale.demo.application.service.comentario;
 
-import com.cale.demo.application.port.in.post.CrearComentarioUseCase;
+import com.cale.demo.application.port.in.comentario.CrearComentarioUseCase;
 import com.cale.demo.application.port.out.comentario.ComentarioRepositoryPort;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Comentario;

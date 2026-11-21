@@ -1,4 +1,4 @@
-package com.cale.demo.application.port.in.post;
+package com.cale.demo.application.port.in.comentario;
 
 import com.cale.demo.domain.Comentario;
 

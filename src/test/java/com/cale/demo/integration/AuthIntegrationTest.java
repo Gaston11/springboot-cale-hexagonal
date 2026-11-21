@@ -1,4 +1,4 @@
-package com.cale.demo.integrationTest;
+package com.cale.demo.integration;
 
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.LoginRequest;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.RegisterRequest;
@@ -11,8 +11,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 
+import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.hamcrest.Matchers.startsWith;
-import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -22,52 +23,28 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 @Transactional
 public class AuthIntegrationTest extends IntegrationTestBase{
-    /*
 
     @Autowired
-    private UsuarioRepository usuarioRepository;
-
-    @Autowired
-    private CategoriaRepository categoriaRepository;
-
+    private UsuarioRepositoryPort usuarioRepositoryPort;
 
     @Test
     void registerCreaUsuario() throws Exception {
 
-        RegisterRequest request = new RegisterRequest();
-        request.setNombre("Gaston");
-        request.setApellido("Perez");
-        request.setEmail("gaston@mail.com");
-        request.setPassword("123456");
-
-        mockMvc.perform(post("/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk());
+        registrarUsuario("gaston@mail.com");
 
         assertTrue(
-                usuarioRepository.findByEmail("gaston@mail.com")
-                        .isPresent()
+                usuarioRepositoryPort.obtenerUsuarioPorMail("gaston@mail.com").isPresent()
         );
     }
 
     @Test
     void registerCreaUsuarioYLuegoPuedoLoguear() throws Exception {
 
-        RegisterRequest request = new RegisterRequest();
-        request.setNombre("Gaston");
-        request.setApellido("Perez");
-        request.setEmail("gaston@mail.com");
-        request.setPassword("123456");
+        registrarUsuario("gaston@mail.com");
 
         LoginRequest loginRequest = new LoginRequest();
         loginRequest.setEmail("gaston@mail.com");
         loginRequest.setPassword("123456");
-
-        mockMvc.perform(post("/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk());
 
         mockMvc.perform(post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -76,9 +53,9 @@ public class AuthIntegrationTest extends IntegrationTestBase{
                 .andExpect(jsonPath("$.token", startsWith("eyJ")));
     }
 
-
     @Test
     void noPermiteRegistrarEmailDuplicado() throws Exception {
+
         registrarUsuario("gaston@mail.com");
 
         RegisterRequest request = new RegisterRequest();
@@ -93,13 +70,13 @@ public class AuthIntegrationTest extends IntegrationTestBase{
                 .andExpect(status().isConflict());
 
         assertTrue(
-                usuarioRepository.findByEmail("gaston@mail.com")
-                        .isPresent()
+                usuarioRepositoryPort.obtenerUsuarioPorMail("gaston@mail.com").isPresent()
         );
     }
 
     @Test
     void loginConPasswordIncorrectaDevuelve401() throws Exception {
+
         registrarUsuario("gaston@mail.com");
 
         LoginRequest loginRequest = new LoginRequest();
@@ -110,24 +87,24 @@ public class AuthIntegrationTest extends IntegrationTestBase{
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(loginRequest)))
                 .andExpect(status().isUnauthorized());
-
     }
 
     @Test
     void loginConEmailInexistenteDevuelve401() throws Exception {
+
         LoginRequest loginRequest = new LoginRequest();
-        loginRequest.setEmail("gaston@mail.com");
+        loginRequest.setEmail("inexistente@mail.com");
         loginRequest.setPassword("123456");
 
         mockMvc.perform(post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(loginRequest)))
                 .andExpect(status().isUnauthorized());
-
     }
 
     @Test
     void registerConEmailInvalidoDevuelve400() throws Exception {
+
         RegisterRequest request = new RegisterRequest();
         request.setNombre("Gaston");
         request.setApellido("Perez");
@@ -140,10 +117,8 @@ public class AuthIntegrationTest extends IntegrationTestBase{
                 .andExpect(status().isBadRequest());
 
         assertTrue(
-                usuarioRepository.findByEmail("email-invalido").isEmpty()
+                usuarioRepositoryPort.obtenerUsuarioPorMail("email-invalido").isEmpty()
         );
     }
 
-
-     */
 }

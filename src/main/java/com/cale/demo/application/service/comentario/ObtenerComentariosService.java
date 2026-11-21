@@ -1,8 +1,7 @@
 package com.cale.demo.application.service.comentario;
 
-import com.cale.demo.application.port.in.post.ObtenerComentariosUseCase;
+import com.cale.demo.application.port.in.comentario.ObtenerComentariosUseCase;
 import com.cale.demo.application.port.out.comentario.ComentarioRepositoryPort;
-import com.cale.demo.application.port.out.post.PostRepositoryPort;
 import com.cale.demo.domain.Comentario;
 import org.springframework.stereotype.Service;
 

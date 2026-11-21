@@ -7,7 +7,7 @@ import com.cale.demo.application.port.out.auth.PasswordEncoderPort;
 import com.cale.demo.application.port.out.auth.TokenGeneratorPort;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.excepciones.NoAutorizadoException;
+import com.cale.demo.excepciones.CredencialesInvalidasException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -31,11 +31,11 @@ public class LoginService implements LoginUseCase {
         Usuario usuario = this.usuarioRepositoryPort
                 .obtenerUsuarioPorMail(email)
                 .orElseThrow(() ->
-                        new NoAutorizadoException("Credenciales incorrectas"));
+                        new CredencialesInvalidasException("Credenciales incorrectas"));
 
         if (!passwordEncoderPort.matches(
                 loginCommand.getPassword(), usuario.getPassword())) {
-            throw new NoAutorizadoException("Credenciales incorrectas");
+            throw new CredencialesInvalidasException("Credenciales incorrectas");
         }
         return this.tokenGeneratorPort.generateToken(email);
     }

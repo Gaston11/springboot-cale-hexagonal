@@ -3,6 +3,8 @@ package com.cale.demo.infrastructure.adapter.in.web;
 
 import com.cale.demo.application.pagination.PageQuery;
 import com.cale.demo.application.pagination.PageResult;
+import com.cale.demo.application.port.in.comentario.CrearComentarioUseCase;
+import com.cale.demo.application.port.in.comentario.ObtenerComentariosUseCase;
 import com.cale.demo.application.port.in.post.*;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Categoria;
