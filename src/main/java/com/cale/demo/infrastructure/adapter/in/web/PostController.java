@@ -8,7 +8,7 @@ import com.cale.demo.application.port.in.post.*;
 import com.cale.demo.domain.Categoria;
 import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Post;
-import com.cale.demo.excepciones.ErrorResponse;
+import com.cale.demo.infrastructure.adapter.in.web.dto.response.ErrorResponse;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.ComentarioResponseDto;

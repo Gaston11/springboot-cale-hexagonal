@@ -1,4 +1,4 @@
-package com.cale.demo.security;
+package com.cale.demo.infrastructure.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;

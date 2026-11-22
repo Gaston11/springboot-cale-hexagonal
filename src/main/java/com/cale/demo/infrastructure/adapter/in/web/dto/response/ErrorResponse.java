@@ -1,4 +1,4 @@
-package com.cale.demo.excepciones;
+package com.cale.demo.infrastructure.adapter.in.web.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 

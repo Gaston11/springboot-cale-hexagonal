@@ -1,7 +1,7 @@
 package com.cale.demo.infrastructure.adapter.out;
 
 import com.cale.demo.application.port.out.auth.TokenGeneratorPort;
-import com.cale.demo.security.JwtService;
+import com.cale.demo.infrastructure.security.JwtService;
 import org.springframework.stereotype.Component;
 
 @Component

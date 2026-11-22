@@ -2,7 +2,8 @@
 package com.cale.demo.config;
 
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
-import com.cale.demo.security.JwtService;
+import com.cale.demo.infrastructure.security.JwtService;
+import com.cale.demo.infrastructure.security.SecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;

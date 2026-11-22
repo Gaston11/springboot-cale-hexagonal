@@ -4,6 +4,8 @@ import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
+import com.cale.demo.infrastructure.adapter.in.security.JwtAuthenticationFilter;
+import com.cale.demo.infrastructure.security.JwtService;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import org.junit.jupiter.api.Test;

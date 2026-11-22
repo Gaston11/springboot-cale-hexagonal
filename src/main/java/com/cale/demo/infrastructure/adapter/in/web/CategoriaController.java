@@ -5,7 +5,7 @@ import com.cale.demo.application.port.in.categoria.EliminarCategoriaUseCase;
 import com.cale.demo.application.port.in.categoria.ObtenerCategoriaUseCase;
 import com.cale.demo.application.port.in.categoria.ObtenerCategoriasUseCase;
 import com.cale.demo.domain.Categoria;
-import com.cale.demo.excepciones.ErrorResponse;
+import com.cale.demo.infrastructure.adapter.in.web.dto.response.ErrorResponse;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.CategoriaRequestDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;

@@ -1,7 +1,8 @@
-package com.cale.demo.security;
+package com.cale.demo.infrastructure.adapter.in.security;
 
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Usuario;
+import com.cale.demo.infrastructure.security.JwtService;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;

@@ -1,4 +1,4 @@
-package com.cale.demo.config;
+package com.cale.demo.infrastructure.documentation;
 
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.info.Contact;

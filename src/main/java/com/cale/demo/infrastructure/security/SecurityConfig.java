@@ -1,6 +1,6 @@
-package com.cale.demo.config;
+package com.cale.demo.infrastructure.security;
 
-import com.cale.demo.security.JwtAuthenticationFilter;
+import com.cale.demo.infrastructure.adapter.in.security.JwtAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

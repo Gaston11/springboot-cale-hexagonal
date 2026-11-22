@@ -1,5 +1,6 @@
 package com.cale.demo.excepciones;
 
+import com.cale.demo.infrastructure.adapter.in.web.dto.response.ErrorResponse;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;

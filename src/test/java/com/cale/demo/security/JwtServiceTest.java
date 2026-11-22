@@ -1,6 +1,7 @@
 
 package com.cale.demo.security;
 
+import com.cale.demo.infrastructure.security.JwtService;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;

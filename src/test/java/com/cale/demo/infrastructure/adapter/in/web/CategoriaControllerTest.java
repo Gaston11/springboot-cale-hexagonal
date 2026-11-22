@@ -4,10 +4,10 @@ package com.cale.demo.infrastructure.adapter.in.web;
 import com.cale.demo.application.port.in.categoria.*;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Categoria;
-import com.cale.demo.excepciones.GlobalExceptionHandler;
+import com.cale.demo.infrastructure.adapter.in.web.exception.GlobalExceptionHandler;
 import com.cale.demo.excepciones.NoAutorizadoException;
 import com.cale.demo.excepciones.RecursoNoEncontradoException;
-import com.cale.demo.security.JwtService;
+import com.cale.demo.infrastructure.security.JwtService;
 
 
 import org.junit.jupiter.api.Test;
@@ -23,7 +23,6 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
