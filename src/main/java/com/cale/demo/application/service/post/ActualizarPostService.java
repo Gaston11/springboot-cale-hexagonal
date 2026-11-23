@@ -60,17 +60,14 @@ public class ActualizarPostService implements ActualizarPostUseCase {
             );
         }
 
-        post.setTitulo(command.getTitulo());
-        post.setDescripcion(command.getDescripcion());
-
-        Set<Categoria> categorias = new HashSet<>();
-
         if (command.getCategoriaIds() == null ||
                 command.getCategoriaIds().isEmpty()) {
             throw new OperacionInvalidaException(
                     "El post debe tener al menos una categoría"
             );
         }
+
+        Set<Categoria> categorias = new HashSet<>();
 
         for (Long categoriaId : command.getCategoriaIds()) {
 
@@ -85,7 +82,11 @@ public class ActualizarPostService implements ActualizarPostUseCase {
             categorias.add(categoria);
         }
 
-        post.setCategorias(categorias);
+        post.actualizar(
+                command.getTitulo(),
+                command.getDescripcion(),
+                categorias
+        );
 
         return postRepositoryPort.actualizarPost(post);
     }

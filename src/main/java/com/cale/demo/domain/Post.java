@@ -1,5 +1,6 @@
 package com.cale.demo.domain;
 
+import java.util.HashSet;
 import java.util.Set;
 
 public class Post {
@@ -14,7 +15,7 @@ public class Post {
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.usuario = usuario;
-        this.categorias = categorias;
+        this.categorias = new HashSet<>(categorias);
     }
 
     public Long getId() {
@@ -42,7 +43,7 @@ public class Post {
     }
 
     public Set<Categoria> getCategorias() {
-        return categorias;
+        return new HashSet<>(categorias);
     }
 
     public void setCategorias(Set<Categoria> categorias) {
@@ -55,5 +56,15 @@ public class Post {
 
     public void setUsuario(Usuario usuario) {
         this.usuario = usuario;
+    }
+
+    public void actualizar(
+            String titulo,
+            String descripcion,
+            Set<Categoria> categorias) {
+
+        this.titulo = titulo;
+        this.descripcion = descripcion;
+        this.categorias = new HashSet<>(categorias);
     }
 }

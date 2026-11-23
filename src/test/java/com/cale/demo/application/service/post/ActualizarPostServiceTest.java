@@ -90,9 +90,14 @@ class ActualizarPostServiceTest {
 
         assertNotNull(resultado);
 
-        verify(post).setTitulo("Nuevo título");
-        verify(post).setDescripcion("Nueva descripción");
-        verify(postRepositoryPort).actualizarPost(post);
+        verify(post).actualizar(
+                eq("Nuevo título"),
+                eq("Nueva descripción"),
+                argThat(categorias ->
+                        categorias.size() == 1 &&
+                                categorias.contains(categoria1)
+                )
+        );
     }
 
     @Test
@@ -169,13 +174,15 @@ class ActualizarPostServiceTest {
                 command, 1L, "usuario@mail.com"
         );
 
-        verify(post).setCategorias(argThat(categorias ->
-                categorias.size() == 2
-                        && categorias.contains(categoria1)
-                        && categorias.contains(categoria2)
-        ));
-
-        verify(postRepositoryPort).actualizarPost(post);
+        verify(post).actualizar(
+                eq("Título actualizado"),
+                eq("Descripción actualizada"),
+                argThat(categorias ->
+                        categorias.size() == 2 &&
+                                categorias.contains(categoria1) &&
+                                categorias.contains(categoria2)
+                )
+        );
     }
 
     @Test

@@ -146,12 +146,6 @@ class DomainModelsTest {
         usuario.setPassword("123456");
         usuario.setRol(Rol.ADMIN);
 
-        Post post = new Post(
-                "Post de prueba", "Descripción", usuario, Set.of()
-        );
-
-        usuario.setPosts(List.of(post));
-
         assertEquals(2L, usuario.getId());
         assertEquals("Maria", usuario.getNombre());
         assertEquals("maria@email.com", usuario.getEmail());
@@ -159,7 +153,6 @@ class DomainModelsTest {
         assertEquals("Perez", usuario.getApellido());
         assertEquals("123456", usuario.getPassword());
         assertEquals(Rol.ADMIN, usuario.getRol());
-        assertEquals(List.of(post), usuario.getPosts());
     }
 
     @Test

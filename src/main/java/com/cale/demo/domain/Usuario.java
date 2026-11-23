@@ -1,6 +1,5 @@
 package com.cale.demo.domain;
 
-import java.util.List;
 
 public class Usuario {
 
@@ -11,7 +10,6 @@ public class Usuario {
     private String apellido;
     private String password;
     private Rol rol;
-    private List<Post> posts;
 
     public Usuario(Long id, String nombre, String email, Integer prioridad, String apellido) {
         this.id = id;
@@ -21,13 +19,6 @@ public class Usuario {
         this.apellido = apellido;
     }
 
-    public List<Post> getPosts() {
-        return posts;
-    }
-
-    public void setPosts(List<Post> posts) {
-        this.posts = posts;
-    }
 
     public String getApellido() {
         return apellido;
