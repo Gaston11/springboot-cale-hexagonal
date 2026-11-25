@@ -3,7 +3,7 @@ package com.cale.demo.application.service.categoria;
 
 import com.cale.demo.application.port.out.categoria.CategoriaRepositoryPort;
 import com.cale.demo.domain.Categoria;
-import com.cale.demo.excepciones.RecursoNoEncontradoException;
+import com.cale.demo.application.excepciones.RecursoNoEncontradoException;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

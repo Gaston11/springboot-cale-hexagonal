@@ -8,7 +8,7 @@ import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Categoria;
 import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.excepciones.OperacionInvalidaException;
+import com.cale.demo.application.excepciones.OperacionInvalidaException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

@@ -1,6 +1,6 @@
 package com.cale.demo.infrastructure.adapter.in.web.exception;
 
-import com.cale.demo.excepciones.*;
+import com.cale.demo.application.excepciones.*;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

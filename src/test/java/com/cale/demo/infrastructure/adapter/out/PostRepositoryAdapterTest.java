@@ -6,7 +6,7 @@ import com.cale.demo.application.pagination.PageResult;
 import com.cale.demo.domain.Categoria;
 import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.excepciones.RecursoNoEncontradoException;
+import com.cale.demo.application.excepciones.RecursoNoEncontradoException;
 import com.cale.demo.infrastructure.persistence.entity.categoria.CategoriaJPAEntity;
 import com.cale.demo.infrastructure.persistence.entity.categoria.SpringDataCategoriaRepository;
 import com.cale.demo.infrastructure.persistence.entity.post.PostJPAEntity;

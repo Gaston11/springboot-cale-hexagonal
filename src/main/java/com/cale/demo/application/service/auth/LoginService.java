@@ -7,7 +7,7 @@ import com.cale.demo.application.port.out.auth.PasswordEncoderPort;
 import com.cale.demo.application.port.out.auth.TokenGeneratorPort;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.excepciones.CredencialesInvalidasException;
+import com.cale.demo.application.excepciones.CredencialesInvalidasException;
 import org.springframework.stereotype.Service;
 
 @Service

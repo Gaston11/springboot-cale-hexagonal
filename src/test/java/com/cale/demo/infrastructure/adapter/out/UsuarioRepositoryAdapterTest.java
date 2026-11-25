@@ -2,12 +2,10 @@ package com.cale.demo.infrastructure.adapter.out;
 
 import com.cale.demo.application.pagination.PageQuery;
 import com.cale.demo.application.pagination.PageResult;
-import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.excepciones.RecursoNoEncontradoException;
+import com.cale.demo.application.excepciones.RecursoNoEncontradoException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.RegisterRequest;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
 import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuarioRepository;
 import com.cale.demo.infrastructure.persistence.entity.usuario.UsuarioJPAEntity;
 import org.junit.jupiter.api.Test;

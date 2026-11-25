@@ -5,7 +5,7 @@ import com.cale.demo.application.port.out.comentario.ComentarioRepositoryPort;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.excepciones.RecursoNoEncontradoException;
+import com.cale.demo.application.excepciones.RecursoNoEncontradoException;
 import org.springframework.stereotype.Service;
 
 

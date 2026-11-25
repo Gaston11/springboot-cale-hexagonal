@@ -5,7 +5,7 @@ import com.cale.demo.application.port.out.comentario.ComentarioRepositoryPort;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.excepciones.NoAutorizadoException;
+import com.cale.demo.application.excepciones.NoAutorizadoException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -35,7 +35,7 @@ class EliminarComentarioServiceTest {
 
         when(usuarioRepositoryPort.obtenerUsuarioPorMail(email))
                 .thenReturn(Optional.of(usuario));
-        when(comentarioRepositoryPort.obtenerUsuario(1L))
+        when(comentarioRepositoryPort.obtenerAutorDelComentario(1L))
                 .thenReturn(usuario);
 
         Assertions.assertDoesNotThrow(
@@ -67,7 +67,7 @@ class EliminarComentarioServiceTest {
 
         when(usuarioRepositoryPort.obtenerUsuarioPorMail("NUEVO@mail.com"))
                 .thenReturn(Optional.of(usuarioAjeno));
-        when(comentarioRepositoryPort.obtenerUsuario(1L))
+        when(comentarioRepositoryPort.obtenerAutorDelComentario(1L))
                 .thenReturn(propietario);
 
         Assertions.assertThrows(
@@ -102,7 +102,7 @@ class EliminarComentarioServiceTest {
 
         when(usuarioRepositoryPort.obtenerUsuarioPorMail("admin@mail.com"))
                 .thenReturn(Optional.of(usuarioAdmin));
-        when(comentarioRepositoryPort.obtenerUsuario(1L))
+        when(comentarioRepositoryPort.obtenerAutorDelComentario(1L))
                 .thenReturn(propietario);
 
         Assertions.assertDoesNotThrow(

@@ -7,7 +7,7 @@ import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.infrastructure.adapter.in.web.exception.GlobalExceptionHandler;
-import com.cale.demo.excepciones.RecursoNoEncontradoException;
+import com.cale.demo.application.excepciones.RecursoNoEncontradoException;
 import com.cale.demo.infrastructure.security.JwtService;
 
 import org.junit.jupiter.api.Test;

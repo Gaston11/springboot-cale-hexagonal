@@ -10,9 +10,9 @@ import com.cale.demo.domain.Categoria;
 import com.cale.demo.domain.Post;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.excepciones.NoAutorizadoException;
-import com.cale.demo.excepciones.OperacionInvalidaException;
-import com.cale.demo.excepciones.RecursoNoEncontradoException;
+import com.cale.demo.application.excepciones.NoAutorizadoException;
+import com.cale.demo.application.excepciones.OperacionInvalidaException;
+import com.cale.demo.application.excepciones.RecursoNoEncontradoException;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;

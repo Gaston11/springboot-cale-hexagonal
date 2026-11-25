@@ -5,8 +5,8 @@ import com.cale.demo.application.port.in.categoria.*;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Categoria;
 import com.cale.demo.infrastructure.adapter.in.web.exception.GlobalExceptionHandler;
-import com.cale.demo.excepciones.NoAutorizadoException;
-import com.cale.demo.excepciones.RecursoNoEncontradoException;
+import com.cale.demo.application.excepciones.NoAutorizadoException;
+import com.cale.demo.application.excepciones.RecursoNoEncontradoException;
 import com.cale.demo.infrastructure.security.JwtService;
 
 

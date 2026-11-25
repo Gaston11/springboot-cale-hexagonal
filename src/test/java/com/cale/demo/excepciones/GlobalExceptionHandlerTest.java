@@ -1,5 +1,6 @@
 package com.cale.demo.excepciones;
 
+import com.cale.demo.application.excepciones.OperacionInvalidaException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.ErrorResponse;
 import com.cale.demo.infrastructure.adapter.in.web.exception.GlobalExceptionHandler;
 import org.junit.jupiter.api.Test;

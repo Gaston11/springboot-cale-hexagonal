@@ -6,7 +6,7 @@ import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.excepciones.NoAutorizadoException;
+import com.cale.demo.application.excepciones.NoAutorizadoException;
 import org.springframework.stereotype.Service;
 
 
@@ -27,7 +27,7 @@ public class ActualizarComentarioService implements ActualizarComentarioUseCase 
                 .orElseThrow(() -> new NoAutorizadoException(
                         "Usuario no encontrado"
                 ));
-        Usuario usuarioDeComentario = comentarioRepositoryPort.obtenerUsuario(id);
+        Usuario usuarioDeComentario = comentarioRepositoryPort.obtenerAutorDelComentario(id);
 
         boolean esPropietario = usuarioActual.getId().equals(usuarioDeComentario.getId());
         boolean esAdmin = usuarioActual.getRol() == Rol.ADMIN;

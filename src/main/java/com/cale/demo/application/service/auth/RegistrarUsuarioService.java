@@ -6,7 +6,7 @@ import com.cale.demo.application.port.out.auth.PasswordEncoderPort;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.excepciones.RecursoYaExisteException;
+import com.cale.demo.application.excepciones.RecursoYaExisteException;
 import org.springframework.stereotype.Service;
 
 @Service

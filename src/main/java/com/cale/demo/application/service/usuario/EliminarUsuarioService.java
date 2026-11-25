@@ -4,10 +4,8 @@ import com.cale.demo.application.port.in.usuario.EliminarUsuarioUseCase;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.excepciones.NoAutorizadoException;
+import com.cale.demo.application.excepciones.NoAutorizadoException;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 public class EliminarUsuarioService implements EliminarUsuarioUseCase {

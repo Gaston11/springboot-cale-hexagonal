@@ -7,7 +7,7 @@ import com.cale.demo.application.port.in.usuario.*;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.infrastructure.adapter.in.web.exception.GlobalExceptionHandler;
-import com.cale.demo.excepciones.NoAutorizadoException;
+import com.cale.demo.application.excepciones.NoAutorizadoException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseDto;
 import com.cale.demo.infrastructure.security.JwtService;
 

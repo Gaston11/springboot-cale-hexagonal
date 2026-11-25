@@ -5,10 +5,8 @@ import com.cale.demo.application.port.out.comentario.ComentarioRepositoryPort;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
-import com.cale.demo.excepciones.NoAutorizadoException;
+import com.cale.demo.application.excepciones.NoAutorizadoException;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 public class EliminarComentarioService implements EliminarComentarioUseCase {
@@ -28,7 +26,7 @@ public class EliminarComentarioService implements EliminarComentarioUseCase {
                 .orElseThrow(() -> new NoAutorizadoException(
                         "Usuario no encontrado"
                 ));
-        Usuario usuarioDelComentario = this.comentarioRepositoryPort.obtenerUsuario(id);
+        Usuario usuarioDelComentario = this.comentarioRepositoryPort.obtenerAutorDelComentario(id);
 
         boolean esPropietario = usuarioActual.getId().equals(usuarioDelComentario.getId());
         boolean esAdmin = usuarioActual.getRol() == Rol.ADMIN;

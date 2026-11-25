@@ -1,4 +1,4 @@
-package com.cale.demo.excepciones;
+package com.cale.demo.application.excepciones;
 
 public class NoAutorizadoException extends RuntimeException{
     public NoAutorizadoException(String mensaje){
