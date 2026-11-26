@@ -13,4 +13,6 @@ public interface SpringDataPostRepository extends JpaRepository<PostJPAEntity, L
     Page<PostJPAEntity> findByUsuarioId(
             Long usuarioId, Pageable pageable
     );
+
+    void deleteByUsuarioId(Long usuarioId);
 }

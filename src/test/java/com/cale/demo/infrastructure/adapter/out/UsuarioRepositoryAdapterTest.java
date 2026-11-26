@@ -6,11 +6,14 @@ import com.cale.demo.domain.Rol;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.application.excepciones.RecursoNoEncontradoException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.RegisterRequest;
+import com.cale.demo.infrastructure.persistence.entity.comentario.SpringDataComentarioRepository;
+import com.cale.demo.infrastructure.persistence.entity.post.SpringDataPostRepository;
 import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuarioRepository;
 import com.cale.demo.infrastructure.persistence.entity.usuario.UsuarioJPAEntity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -30,6 +33,12 @@ class UsuarioRepositoryAdapterTest {
 
     @Mock
     private SpringDataUsuarioRepository usuarioRepository;
+
+    @Mock
+    private SpringDataComentarioRepository  comentarioRepository;
+
+    @Mock
+    private SpringDataPostRepository  postRepository;
 
     @InjectMocks
     private UsuarioRepositoryAdapter adapter;
@@ -211,8 +220,17 @@ class UsuarioRepositoryAdapterTest {
 
         adapter.eliminarUsuario(1L);
 
-        verify(usuarioRepository).existsById(1L);
-        verify(usuarioRepository).deleteById(1L);
+        InOrder inOrder = inOrder(
+                usuarioRepository,
+                comentarioRepository,
+                postRepository
+        );
+
+        inOrder.verify(usuarioRepository).existsById(1L);
+        inOrder.verify(comentarioRepository).deleteByUsuarioId(1L);
+        inOrder.verify(comentarioRepository).deleteByPost_Usuario_Id(1L);
+        inOrder.verify(postRepository).deleteByUsuarioId(1L);
+        inOrder.verify(usuarioRepository).deleteById(1L);
     }
 
     @Test
@@ -226,6 +244,10 @@ class UsuarioRepositoryAdapterTest {
         );
 
         verify(usuarioRepository).existsById(99L);
+
+        verify(comentarioRepository, never()).deleteByUsuarioId(anyLong());
+        verify(comentarioRepository, never()).deleteByPost_Usuario_Id(anyLong());
+        verify(postRepository, never()).deleteByUsuarioId(anyLong());
         verify(usuarioRepository, never()).deleteById(anyLong());
     }
 

@@ -5,12 +5,15 @@ import com.cale.demo.application.pagination.PageResult;
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
 import com.cale.demo.domain.Usuario;
 import com.cale.demo.application.excepciones.RecursoNoEncontradoException;
+import com.cale.demo.infrastructure.persistence.entity.comentario.SpringDataComentarioRepository;
+import com.cale.demo.infrastructure.persistence.entity.post.SpringDataPostRepository;
 import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuarioRepository;
 import com.cale.demo.infrastructure.persistence.entity.usuario.UsuarioJPAEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,10 +22,16 @@ import java.util.Optional;
 @Repository
 public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
 
-    final SpringDataUsuarioRepository usuarioRepository;
+    private final SpringDataUsuarioRepository usuarioRepository;
+    private final SpringDataPostRepository postRepository;
+    private final SpringDataComentarioRepository comentarioRepository;
 
-    public UsuarioRepositoryAdapter(SpringDataUsuarioRepository usuarioRepository) {
+    public UsuarioRepositoryAdapter(SpringDataUsuarioRepository usuarioRepository,
+                                    SpringDataPostRepository postRepository,
+                                    SpringDataComentarioRepository comentarioRepository) {
         this.usuarioRepository = usuarioRepository;
+        this.postRepository = postRepository;
+        this.comentarioRepository = comentarioRepository;
     }
 
     @Override
@@ -85,12 +94,25 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
     }
 
     @Override
+    @Transactional
     public void eliminarUsuario(Long id) {
 
         if (!this.usuarioRepository.existsById(id)) {
-            throw new RecursoNoEncontradoException("Usuario no encontrado con el id: " + id);
+            throw new RecursoNoEncontradoException(
+                    "Usuario no encontrado con el id: " + id
+            );
         }
 
+        // 1. Eliminar todos los comentarios escritos por el usuario.
+        this.comentarioRepository.deleteByUsuarioId(id);
+
+        // 2. Eliminar todos los comentarios de sus publicaciones.
+        this.comentarioRepository.deleteByPost_Usuario_Id(id);
+
+        // 3. Eliminar las publicaciones del usuario.
+        this.postRepository.deleteByUsuarioId(id);
+
+        // 4. Eliminar el usuario.
         this.usuarioRepository.deleteById(id);
     }
 

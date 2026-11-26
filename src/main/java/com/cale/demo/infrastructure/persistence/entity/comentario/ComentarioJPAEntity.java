@@ -19,11 +19,11 @@ public class ComentarioJPAEntity extends AuditableModel {
     @NotBlank
     private String comentario;
 
-    @ManyToOne()
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id", nullable = false)
     private UsuarioJPAEntity usuario;
 
-    @ManyToOne()
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "post_id", nullable = false)
     private PostJPAEntity post;
 

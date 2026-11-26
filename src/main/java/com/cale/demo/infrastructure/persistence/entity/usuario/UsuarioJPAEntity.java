@@ -40,18 +40,6 @@ public class UsuarioJPAEntity extends AuditableModel {
     @Enumerated(EnumType.STRING)
     private Rol rol;
 
-    @OneToMany(mappedBy = "usuario",cascade = CascadeType.REMOVE, orphanRemoval = true)
-    @JsonIgnore
-    private List<PostJPAEntity> posts;
-
-    public List<PostJPAEntity> getPosts() {
-        return posts;
-    }
-
-    public void setPosts(List<PostJPAEntity> posts) {
-        this.posts = posts;
-    }
-
     public String getApellido() {
         return apellido;
     }

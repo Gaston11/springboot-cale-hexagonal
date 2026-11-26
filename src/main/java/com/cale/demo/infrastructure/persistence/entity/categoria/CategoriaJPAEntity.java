@@ -2,6 +2,7 @@ package com.cale.demo.infrastructure.persistence.entity.categoria;
 
 import com.cale.demo.infrastructure.persistence.AuditableModel;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 import org.jspecify.annotations.NonNull;
 
 @Entity
@@ -11,7 +12,8 @@ public class CategoriaJPAEntity extends AuditableModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NonNull
+    @Column(nullable = false)
+    @NotBlank
     private String nombre;
 
     protected CategoriaJPAEntity() {}
