@@ -3,7 +3,6 @@ package com.cale.demo.infrastructure.persistence.entity.categoria;
 import com.cale.demo.infrastructure.persistence.AuditableModel;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
-import org.jspecify.annotations.NonNull;
 
 @Entity
 @Table(name = "categoria")

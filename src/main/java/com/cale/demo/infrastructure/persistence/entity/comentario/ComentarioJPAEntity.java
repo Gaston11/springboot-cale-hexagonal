@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotNull;
 
 
 @Entity
+@Table(name = "comentario_model")
 public class ComentarioJPAEntity extends AuditableModel {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
