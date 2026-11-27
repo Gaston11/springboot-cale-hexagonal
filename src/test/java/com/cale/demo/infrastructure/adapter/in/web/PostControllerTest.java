@@ -70,6 +70,9 @@ class PostControllerTest {
     @MockitoBean
     private UsuarioRepositoryPort usuarioRepositoryPort;
 
+    @MockitoBean
+    private GenerarDescripcionUseCase generarDescripcionUseCase;
+
     @MockitoBean(name = "jpaMappingContext")
     private JpaMetamodelMappingContext jpaMappingContext;
 

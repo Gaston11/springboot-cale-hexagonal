@@ -129,4 +129,19 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.NOT_FOUND)
                 .body(error);
     }
+
+    @ExceptionHandler(ErrorProveedorIAException.class)
+    public ResponseEntity<String> manejarErrorProveedorIA(
+            ErrorProveedorIAException ex
+    ) {
+        HttpStatus status = switch (ex.getTipo()) {
+            case BAD_GATEWAY -> HttpStatus.BAD_GATEWAY;
+            case SERVICE_UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;
+            case GATEWAY_TIMEOUT -> HttpStatus.GATEWAY_TIMEOUT;
+        };
+
+        return ResponseEntity
+                .status(status)
+                .body(ex.getMessage());
+    }
 }

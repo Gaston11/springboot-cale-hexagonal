@@ -27,6 +27,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -52,12 +53,14 @@ public class PostController {
     final CrearComentarioUseCase crearComentarioUseCase;
     final ObtenerComentariosUseCase obtenerComentariosUseCase;
     final PostWebMapper postWebMapper;
+    final GenerarDescripcionUseCase generarDescripcionUseCase;
 
     public PostController(CrearPostUseCase crearPostUseCase, ObtenerPostsUseCase obtenerPostsUseCase,
                           EliminarPostUseCase eliminarPostUseCase, ActualizarPostUseCase actualizarPostUseCase,
                           CrearComentarioUseCase crearComentarioUseCase,
                           ObtenerComentariosUseCase obtenerComentariosUseCase,
-                          PostWebMapper postWebMapper) {
+                          PostWebMapper postWebMapper,
+                          GenerarDescripcionUseCase generarDescripcionUseCase) {
         this.crearPostUseCase = crearPostUseCase;
         this.obtenerPostsUseCase = obtenerPostsUseCase;
         this.eliminarPostUseCase = eliminarPostUseCase;
@@ -65,6 +68,7 @@ public class PostController {
         this.crearComentarioUseCase = crearComentarioUseCase;
         this.obtenerComentariosUseCase = obtenerComentariosUseCase;
         this.postWebMapper = postWebMapper;
+        this.generarDescripcionUseCase = generarDescripcionUseCase;
     }
 
     @Operation(
@@ -313,5 +317,11 @@ public class PostController {
             comentarioResponseDtos.add(comentarioResponseDto);
         }
         return comentarioResponseDtos;
+    }
+
+    @PostMapping("/generar-descripcion")
+    public ResponseEntity<String> generarDescripcion(@RequestBody String titulo) {
+        String descripcion = generarDescripcionUseCase.generarDescripcion(titulo);
+        return ResponseEntity.ok(descripcion);
     }
 }
