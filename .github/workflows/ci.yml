@@ -70,6 +70,31 @@ jobs:
           echo "La API no estuvo disponible"
           docker compose logs
           exit 1
+          
+      - name: Registrar usuario de prueba
+        run: |
+          http_code=$(curl -s -o register-response.json -w "%{http_code}" \
+            -X POST \
+            http://localhost:8080/auth/register \
+            -H "Content-Type: application/json" \
+            -d '{
+              "nombre": "Demo",
+              "apellido": "Usuario",
+              "email": "demo@cale.com",
+              "password": "demo1234"
+            }')
+      
+          echo "Respuesta del registro:"
+          cat register-response.json
+      
+          echo "HTTP: $http_code"
+      
+          if [ "$http_code" -ne 200 ] && [ "$http_code" -ne 201 ]; then
+            echo "❌ No se pudo registrar el usuario de prueba"
+            exit 1
+          fi
+      
+          echo "✅ Usuario de prueba registrado"
 
       - name: Probar login
         run: |
