@@ -28,10 +28,7 @@ public class GeminiAdapter implements GeneradorIAPort {
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
 
-    public GeminiAdapter(
-            GeminiProperties properties,
-            ObjectMapper objectMapper
-    ) {
+    public GeminiAdapter(GeminiProperties properties, ObjectMapper objectMapper) {
         this.properties = properties;
         this.objectMapper = objectMapper;
         this.httpClient = HttpClient.newBuilder()
@@ -41,6 +38,15 @@ public class GeminiAdapter implements GeneradorIAPort {
 
     @Override
     public String generarDescripcion(String titulo) {
+        
+        if (properties.key() == null || properties.key().isBlank()
+            || properties.model() == null || properties.model().isBlank()) {
+                throw new ErrorProveedorIAException(
+                "El servicio de IA no está configurado.",
+                ErrorProveedorIAException.Tipo.SERVICE_UNAVAILABLE
+            );
+        }
+        
 
         String prompt = """
                 Actuá como asistente de redacción para un blog.
