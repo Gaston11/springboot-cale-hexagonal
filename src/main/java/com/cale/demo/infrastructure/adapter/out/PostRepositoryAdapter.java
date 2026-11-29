@@ -1,0 +1,209 @@
+package com.cale.demo.infrastructure.adapter.out;
+
+import com.cale.demo.application.pagination.PageQuery;
+import com.cale.demo.application.pagination.PageResult;
+import com.cale.demo.application.port.out.post.PostRepositoryPort;
+import com.cale.demo.domain.Categoria;
+import com.cale.demo.domain.Post;
+import com.cale.demo.domain.Usuario;
+import com.cale.demo.application.excepciones.RecursoNoEncontradoException;
+import com.cale.demo.infrastructure.persistence.entity.categoria.SpringDataCategoriaRepository;
+import com.cale.demo.infrastructure.persistence.entity.post.PostJPAEntity;
+import com.cale.demo.infrastructure.persistence.entity.post.SpringDataPostRepository;
+import com.cale.demo.infrastructure.persistence.entity.usuario.SpringDataUsuarioRepository;
+import com.cale.demo.infrastructure.persistence.entity.usuario.UsuarioJPAEntity;
+import com.cale.demo.infrastructure.persistence.entity.categoria.CategoriaJPAEntity;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+@Repository
+public class PostRepositoryAdapter implements PostRepositoryPort {
+
+    private final SpringDataPostRepository postRepository;
+    private final SpringDataUsuarioRepository usuarioRepository;
+    private final SpringDataCategoriaRepository categoriaRepository;
+
+    public PostRepositoryAdapter(
+            SpringDataPostRepository postRepository,
+            SpringDataUsuarioRepository usuarioRepository,
+            SpringDataCategoriaRepository categoriaRepository) {
+
+        this.postRepository = postRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.categoriaRepository = categoriaRepository;
+    }
+
+    @Override
+    public Post createPost(Post post) {
+
+        PostJPAEntity entity = convertirPostAPostJPAEntity(post);
+
+        PostJPAEntity savedEntity = postRepository.save(entity);
+
+        return convertirPostJPAEntityAPost(savedEntity);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResult<Post> findByTituloContainingIgnoreCase(
+            PageQuery pageQuery,
+            String titulo) {
+
+        Pageable pageable = PageRequest.of(
+                pageQuery.getPage(),
+                pageQuery.getSize()
+        );
+
+        Page<PostJPAEntity> postPage =
+                postRepository.findByTituloContainingIgnoreCase(titulo, pageable);
+
+        return convertirPagina(postPage);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResult<Post> findByUsuarioId(PageQuery pageQuery, Long usuarioId) {
+
+        Pageable pageable = PageRequest.of(
+                pageQuery.getPage(),
+                pageQuery.getSize()
+        );
+
+        Page<PostJPAEntity> postPage =
+                postRepository.findByUsuarioId(usuarioId, pageable);
+
+        return convertirPagina(postPage);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResult<Post> findAll(PageQuery pageQuery) {
+
+        Pageable pageable = PageRequest.of(
+                pageQuery.getPage(),
+                pageQuery.getSize()
+        );
+
+        Page<PostJPAEntity> postPage = postRepository.findAll(pageable);
+
+        return convertirPagina(postPage);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Post findPostById(Long id) {
+
+        PostJPAEntity postJPAEntity = postRepository.findById(id)
+                .orElseThrow(() ->
+                        new RecursoNoEncontradoException(
+                                "Post no encontrado con id: " + id
+                        )
+                );
+
+        return convertirPostJPAEntityAPost(postJPAEntity);
+    }
+
+    @Override
+    public void eliminarPost(Long id) {
+        if (!postRepository.existsById(id)) {
+            throw new RecursoNoEncontradoException(
+                    "Post no encontrado con id: " + id
+            );
+        }
+        this.postRepository.deleteById(id);
+    }
+
+    @Override
+    public Post actualizarPost(Post post) {
+
+        PostJPAEntity entity = convertirPostAPostJPAEntity(post);
+
+        PostJPAEntity postActualizado = postRepository.save(entity);
+
+        return convertirPostJPAEntityAPost(postActualizado);
+    }
+
+
+    private Usuario convertirUsuarioJPAEntityAUsuario(UsuarioJPAEntity usuarioJPAEntity) {
+        return new Usuario(usuarioJPAEntity.getId(),usuarioJPAEntity.getNombre(),
+                usuarioJPAEntity.getEmail(),usuarioJPAEntity.getPrioridad(),
+                usuarioJPAEntity.getApellido());
+
+    }
+
+    private Set<Categoria> convertirCategoriasJPAEntityACategoria(Set<CategoriaJPAEntity> categoriasJPAEntity) {
+        Set<Categoria> categorias =  new HashSet<>();
+        for (CategoriaJPAEntity entity : categoriasJPAEntity) {
+            categorias.add(new Categoria(entity.getId(), entity.getNombre()));
+        }
+        return categorias;
+    }
+
+    private Post convertirPostJPAEntityAPost(PostJPAEntity entity) {
+
+        Usuario usuario = convertirUsuarioJPAEntityAUsuario(
+                entity.getUsuario()
+        );
+
+        Set<Categoria> categorias = convertirCategoriasJPAEntityACategoria(
+                entity.getCategorias()
+        );
+
+        Post post = new Post(
+                entity.getTitulo(),
+                entity.getDescripcion(),
+                usuario,
+                categorias
+        );
+
+        post.setId(entity.getId());
+
+        return post;
+    }
+
+    private PostJPAEntity convertirPostAPostJPAEntity(Post post) {
+
+        UsuarioJPAEntity usuario = usuarioRepository
+                .getReferenceById(post.getUsuario().getId());
+
+        Set<CategoriaJPAEntity> categorias = post.getCategorias()
+                .stream()
+                .map(categoria ->
+                        categoriaRepository.getReferenceById(categoria.getId()))
+                .collect(Collectors.toSet());
+
+        PostJPAEntity entity = new PostJPAEntity();
+
+        entity.setId(post.getId());
+        entity.setTitulo(post.getTitulo());
+        entity.setDescripcion(post.getDescripcion());
+        entity.setUsuario(usuario);
+        entity.setCategorias(categorias);
+
+        return entity;
+    }
+
+    private PageResult<Post> convertirPagina(Page<PostJPAEntity> postPage) {
+
+        List<Post> posts = postPage.map(
+                this::convertirPostJPAEntityAPost
+        ).getContent();
+
+        return new PageResult<>(
+                posts,
+                postPage.getNumber(),
+                postPage.getSize(),
+                postPage.getTotalElements(),
+                postPage.getTotalPages()
+        );
+    }
+}

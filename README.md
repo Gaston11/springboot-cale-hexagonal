@@ -1,433 +1,404 @@
 # Blog API
 
-![Java](https://img.shields.io/badge/Java-21-orange)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5-brightgreen)
-![Spring Security](https://img.shields.io/badge/Security-Spring_Security-success)
-![JWT](https://img.shields.io/badge/Auth-JWT-yellow)
-![MySQL](https://img.shields.io/badge/Database-MySQL-blue)
-![H2](https://img.shields.io/badge/Test_DB-H2-informational)
-![JUnit5](https://img.shields.io/badge/Tests-JUnit5-red)
-![Mockito](https://img.shields.io/badge/Mockito-Enabled-green)
-![Swagger](https://img.shields.io/badge/OpenAPI-Swagger-85EA2D)
-![Gradle](https://img.shields.io/badge/Build-Gradle-02303A)
-![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED)
+![Java](https://img.shields.io/badge/Java-21-ED8B00?style=flat&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.4-6DB33F?style=flat&logo=springboot&logoColor=white)
+![Spring Web](https://img.shields.io/badge/Spring_Web-6DB33F?style=flat&logo=spring&logoColor=white)
+![Spring Data JPA](https://img.shields.io/badge/Spring_Data_JPA-6DB33F?style=flat&logo=spring&logoColor=white)
+![Hibernate](https://img.shields.io/badge/Hibernate-59666C?style=flat&logo=hibernate&logoColor=white)
+![Spring Security](https://img.shields.io/badge/Spring_Security-6DB33F?style=flat&logo=springsecurity&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-000000?style=flat&logo=jsonwebtokens&logoColor=white)
 
-API REST desarrollada con Spring Boot para la gestión de usuarios, publicaciones, categorías y comentarios.
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat&logo=mysql&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?&logo=postgresql&logoColor=white)
+![H2](https://img.shields.io/badge/H2-102C54?&logo=h2&logoColor=white)
 
-El proyecto implementa autenticación mediante JWT, autorización basada en roles (USER y ADMIN), validaciones, documentación con Swagger/OpenAPI, pruebas unitarias e integración y ejecución mediante Docker Compose.
+![Gradle](https://img.shields.io/badge/Gradle-02303A?&logo=gradle&logoColor=white)
+![JUnit 5](https://img.shields.io/badge/JUnit_5-25A162?style=flat&logo=junit5&logoColor=white)
+![Mockito](https://img.shields.io/badge/Mockito-78A641?style=flat&logo=mockito&logoColor=white)
+![JaCoCo](https://img.shields.io/badge/JaCoCo-EF7C00?style=flat&logo=java&logoColor=white)
 
-## Características
+![Swagger](https://img.shields.io/badge/Swagger-85EA2D?style=flat&logo=swagger&logoColor=black)
+![OpenAPI](https://img.shields.io/badge/OpenAPI-6BA539?style=flat&logo=openapiinitiative&logoColor=white)
 
-- API REST siguiendo una arquitectura en capas.
-- Autenticación mediante JWT.
-- Autorización basada en roles.
-- Contraseñas cifradas con BCrypt.
-- Validación de datos con Jakarta Validation.
-- Manejo global de excepciones.
-- Documentación automática con Swagger/OpenAPI.
-- Persistencia con Spring Data JPA.
-- Tests unitarios con Mockito y MockMvc.
-- Tests de integración con H2.
-- Ejecución mediante Docker Compose.
-- Base de datos MySQL.
-- Datos de demostración para facilitar las pruebas.
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
+![Docker Compose](https://img.shields.io/badge/Docker_Compose-2496ED?style=flat&logo=docker&logoColor=white)
+
+![Google Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?style=flat&logo=googlegemini&logoColor=white)
+
+API REST para una aplicación de blog desarrollada con **Java 21 y Spring Boot**. Permite administrar usuarios, publicaciones, categorías y comentarios, incorporando autenticación mediante JWT y una funcionalidad de generación de descripciones utilizando inteligencia artificial.
+
+El proyecto utiliza una arquitectura hexagonal para desacoplar la lógica de negocio de los detalles de infraestructura y facilitar la incorporación de nuevas funcionalidades.
 
 ## Tecnologías utilizadas
 
-- Java 21
-- Spring Boot 3.5
+- **Java 21**
+- **Spring Boot 3.5.4**
+- Spring Web
+- Spring Data JPA / Hibernate
 - Spring Security
-- JWT
-- Spring Data JPA
-- Hibernate
-- MySQL 9.3
-- H2 Database (tests)
+- JSON Web Tokens (JWT)
+- MySQL
+- PostgreSQL
+- H2 para pruebas
+- Gradle
 - JUnit 5
 - Mockito
-- MockMvc
+- JaCoCo
 - Swagger / OpenAPI
-- Gradle
-- Docker
-- Docker Compose
-
-## Funcionalidades
-
-### Usuarios
-
-- Registro de usuarios.
-- Inicio de sesión.
-- Contraseñas cifradas con BCrypt.
-- Autenticación mediante JWT.
-
-### Posts
-
-- Crear posts.
-- Editar posts.
-- Eliminar posts.
-- Obtener posts paginados.
-- Buscar por filtros.
-
-### Comentarios
-
-- Agregar comentarios.
-- Listar comentarios.
-- Eliminar comentarios.
-
-### Categorías
-
-- Crear categorías.
-- Obtener categorías.
-- Editar categorías.
-- Eliminar categorías.
-
-### Seguridad
-
-- Roles USER y ADMIN.
-- Autenticación mediante JWT.
-- Los endpoints de posts requieren autenticación.
-- Los usuarios USER pueden operar sobre sus propios recursos según las reglas de autorización.
-- Los usuarios ADMIN tienen permisos administrativos sobre las publicaciones.
-- Los endpoints protegidos requieren un token JWT válido.
-- Las solicitudes sin autenticación son rechazadas.
-- Solo el autor puede modificar sus publicaciones.
-- El administrador puede modificar cualquier publicación.
-- Contraseñas almacenadas mediante BCrypt.
-- Validación de permisos según el rol del usuario.
+- Docker y Docker Compose
+- Google Gemini API
 
 ## Arquitectura
 
-```text
-                  HTTP Request
-                       │
-                       ▼
-                Spring Controller
-                       │
-                       ▼
-                 Service Layer
-                       │
-                       ▼
-              Spring Data JPA
-                       │
-                       ▼
-                    MySQL
-```
+El proyecto sigue los principios de la arquitectura hexagonal (Ports and Adapters).
 
-## Diagrama
+La lógica de negocio se encuentra aislada de los mecanismos externos, como la API REST, la persistencia y los proveedores de inteligencia artificial.
+
+### Estructura del proyecto
 
 ```text
-Usuario (1)
+src/main/java/com/cale/demo/
 │
-├─────────────┐
-│             │
-▼             ▼
-Post (N)   Comentario (N)
+├── application/
+│   ├── excepciones/
+│   ├── pagination/
+│   ├── port/
+│   │   ├── in/
+│   │   │   ├── auth/
+│   │   │   ├── categoria/
+│   │   │   ├── comentario/
+│   │   │   ├── post/
+│   │   │   └── usuario/
+│   │   │
+│   │   └── out/
+│   │       ├── auth/
+│   │       ├── categoria/
+│   │       ├── comentario/
+│   │       ├── ia/
+│   │       ├── post/
+│   │       └── usuario/
+│   │
+│   └── service/
+│       ├── auth/
+│       ├── categoria/
+│       ├── comentario/
+│       ├── post/
+│       └── usuario/
 │
-│ N
-▼
-Categoria (N)
+├── domain/
+│   ├── Categoria.java
+│   ├── Comentario.java
+│   ├── Post.java
+│   ├── Rol.java
+│   └── Usuario.java
+│
+└── infrastructure/
+    ├── adapter/
+    │   ├── in/
+    │   │   ├── security/
+    │   │   └── web/
+    │   │       ├── controller/
+    │   │       ├── dto/
+    │   │       ├── exception/
+    │   │       └── mapper/
+    │   │
+    │   └── out/
+    │       ├── ia/
+    │       ├── repositories/
+    │       └── ...
+    │
+    ├── config/
+    ├── documentation/
+    ├── persistence/
+    │   └── entity/
+    └── security/
 ```
 
-## Modelo de datos
+*La estructura muestra la organización por responsabilidades; algunos adaptadores y controladores se encuentran directamente dentro de sus respectivos paquetes.*
 
-Usuario
-   - id
-   - nombre
-   - apellido
-   - email
-   - password
-   - prioridad
-   - rol
+### Responsabilidades
 
-Post
-   - id
-   - titulo
-   - descripcion
-   - usuario
-   - categorias
+- **Domain:** contiene los modelos y conceptos principales del negocio. No depende de Spring ni de tecnologías de infraestructura.
+- **Application:** contiene los casos de uso y los puertos de entrada y salida. Coordina las operaciones de la aplicación.
+- **Infrastructure:** contiene los adaptadores que conectan la aplicación con el exterior, como controladores REST, persistencia, seguridad y proveedores externos.
 
-Categoria
-   - id
-   - nombre
+### Flujo de una operación
 
-Comentario
-   - id
-   - comentario
-   - usuario
-   - post
-
-## Seguridad
-
-Todas las solicitudes protegidas deben incluir el siguiente encabezado:
-
-```http
-Authorization: Bearer <JWT>
-```
-### El flujo de autenticación es:
 ```text
-Registrar usuario
-      │
-      ▼
-POST /auth/register
-      │
-      ▼
-POST /auth/login
-      │
-      ▼
-     JWT
-      │
-      ▼
-Authorization: Bearer <token>
-      │
-      ▼
-Consumir endpoints protegidos
+Cliente HTTP
+    |
+    v
+Controller
+    |
+    v
+Puerto de entrada (UseCase)
+    |
+    v
+Servicio / Caso de uso
+    |
+    v
+Puerto de salida
+    |
+    v
+Adaptador
+    |
+    v
+Base de datos o servicio externo
 ```
 
-## Documentación
+## Funcionalidades
 
-Swagger disponible en
-http://localhost:8080/swagger-ui/index.html
-## Swagger
+### Usuarios y autenticación
+
+- Registro de usuarios.
+- Inicio de sesión.
+- Autenticación mediante JWT.
+- Protección de endpoints mediante Spring Security.
+- Control de acceso según roles.
+
+### Publicaciones
+
+- Crear publicaciones.
+- Consultar publicaciones.
+- Consultar una publicación por ID.
+- Actualizar publicaciones.
+- Eliminar publicaciones.
+- Asociar categorías a publicaciones.
+
+### Categorías
+
+- Administración de categorías.
+- Asociación de categorías con publicaciones.
+
+### Comentarios
+
+- Crear comentarios asociados a publicaciones.
+- Consultar comentarios de una publicación.
+- Eliminar comentarios según las operaciones implementadas.
+
+### Inteligencia artificial
+
+Integración con Google Gemini para generar descripciones de publicaciones a partir de un título.
+
+La funcionalidad recibe un título y devuelve una descripción en español de hasta 50 palabras.
+
+El contenido generado se devuelve al cliente para que el usuario pueda revisarlo y decidir si desea utilizarlo. No se guarda automáticamente en la base de datos ni modifica una publicación existente.
+
+La integración está desacoplada mediante un puerto de salida (`GeneradorIAPort`) y un adaptador (`GeminiAdapter`), permitiendo cambiar el proveedor de IA sin modificar el caso de uso.
+
+## Endpoints principales
+
+La documentación completa de los endpoints se encuentra disponible mediante Swagger.
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| POST | `/auth/register` | Registrar un usuario |
+| POST | `/auth/login` | Iniciar sesión |
+| GET | `/post` | Consultar publicaciones |
+| POST | `/post/generar-descripcion` | Generar una descripción mediante IA |
+
+Los demás endpoints de publicaciones, categorías y comentarios pueden consultarse en Swagger.
+
+## Documentación API
+
+Con la aplicación en ejecución:
+
+- Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+- OpenAPI: `http://localhost:8080/v3/api-docs`
+
 ![Swagger](images/swaggerBlog.png)
 
-## Cómo ejecutar el proyecto
-### Ejecución con Docker
-La forma recomendada de ejecutar el proyecto es mediante Docker Compose.
+## Configuración y ejecución local
 
 ### Requisitos
-- Docker
-- Docker Compose
 
-No es necesario generar previamente el .jar. El Dockerfile realiza el build de la aplicación durante la construcción de la imagen.
+- JDK 21.
+- Gradle (el proyecto incluye Gradle Wrapper).
+- MySQL.
+- Una API Key de Gemini únicamente si se desea utilizar la funcionalidad de generación de descripciones.
 
-### Clonar
+### Base de datos
+
+La configuración local utiliza MySQL.
+
+Antes de iniciar la aplicación, es necesario contar con una base de datos y configurar las credenciales correspondientes en `application.properties`.
+
+Las tablas son administradas mediante Hibernate con la configuración local del proyecto.
+
+### Variables de entorno
+
+La aplicación utiliza variables de entorno para los datos sensibles.
+
+Para la autenticación:
+
 ```bash
-git clone https://github.com/Gaston11/springboot-cale.git
-cd springboot-cale
+export JWT_SECRET="tu_clave_secreta"
 ```
-### Configurar JWT para Docker
+
+Para habilitar la integración con Gemini:
+
+```bash
+export GEMINI_API_KEY="tu_api_key"
+```
+
+La API Key de Gemini es opcional para iniciar la aplicación. Si no está configurada, el resto de las funcionalidades puede utilizarse normalmente, pero las solicitudes de generación de descripciones no estarán disponibles.
+
+La clave de Gemini debe mantenerse en el backend y nunca exponerse en el frontend ni subirse al repositorio.
+
+### Ejecutar la aplicación
+
+Desde la raíz del proyecto:
+
+```bash
+./gradlew bootRun
+```
+
+La aplicación se conectará a la base de datos MySQL configurada para la ejecución local.
+
+### Ejecutar pruebas
+
+```bash
+./gradlew clean test
+```
+
+Para generar el informe de cobertura:
+
+```bash
+./gradlew jacocoTestReport
+```
+
+El informe HTML se genera en:
+
+```text
+build/reports/jacoco/test/html/index.html
+```
+
+## Ejecución con Docker
+
+El proyecto incluye Dockerfile y Docker Compose para levantar la API junto con una instancia de MySQL.
+
+### Requisitos
+
+- Docker.
+- Docker Compose.
+
+### Configuración
+
 Crear un archivo `.env` en la raíz del proyecto:
-```bash
-touch .env
-```
-Agregar:
-```bash
-JWT_SECRET=una-clave-secreta-larga-y-segura-para-jwt
-```
-El archivo `.env` está incluido en `.gitignore` y no debe subirse al repositorio.
-### Levantar la aplicación
-```bash
-docker compose up --build
-```
-### Docker compose levantara:
-- MySQL
-- Spring Boot API
-La api esta disponible en:
-```bash
-http://localhost:8080
-```
-La base de datos `cale` se crea automáticamente y Hibernate genera las tablas necesarias al iniciar la aplicación.
-Usuario:
-```bash
-Email: demo@cale.com
-Password: demo1234
-```
-También se crea:
-- Una categoría de demostración.
-- Un post de demostración.
-- Un comentario de demostración.
 
-Esto permite probar la API inmediatamente después de iniciar Docker Compose.
+```env
+JWT_SECRET=una_clave_secreta_para_desarrollo
+```
 
-### Verificar los contenedores
-```bash
-docker compose ps 
+Para habilitar Gemini dentro del contenedor, también se debe agregar:
+
+```env
+GEMINI_API_KEY=tu_api_key
 ```
-Los servicios deberían aparecer como activos.
-### Ver los logs de la API
-```bash
-docker compose logs blog-api
+
+Y agregar la siguiente variable al servicio `blog-api` dentro de `docker-compose.yml`:
+
+```yaml
+GEMINI_API_KEY: ${GEMINI_API_KEY}
 ```
-### Detener la aplicación
+
+La integración con Gemini es opcional.
+
+### Levantar los servicios
+
+```bash
+docker compose up -d --build
+```
+
+Verificar el estado de los contenedores:
+
+```bash
+docker compose ps
+```
+
+Consultar los logs de la API:
+
+```bash
+docker compose logs -f blog-api
+```
+
+Para detener los servicios:
+
 ```bash
 docker compose down
 ```
 
-### Configuración
-Las credenciales y configuraciones locales no se almacenan en el repositorio.
+**Importante:** Docker Compose utiliza una instancia de MySQL independiente de la base de datos MySQL local. Por lo tanto, los usuarios existentes en la base local no estarán disponibles dentro del contenedor.
 
-El proyecto incluye un archivo de ejemplo:
+Al levantar Docker localmente, es necesario registrar un usuario antes de iniciar sesión. El contenedor no incluye usuarios ni datos de demostración precargados.
+
+El archivo `docker-compose.yml` actual no declara un volumen nombrado para MySQL. Por lo tanto, no debe asumirse que los datos persistirán al eliminar los contenedores y sus volúmenes asociados.
+
+## Integración continua (GitHub Actions)
+
+El repositorio cuenta con un workflow de GitHub Actions que ejecuta verificaciones automáticas ante cambios en las ramas configuradas.
+
+El workflow contiene dos trabajos principales:
+
+### 1. Build y pruebas
+
+- Descarga el código del repositorio.
+- Configura Java 21.
+- Ejecuta:
+
 ```bash
-src/main/resources/application.properties.example
-```
-Este archivo sirve como referencia para crear una configuración local.
-
-El archivo real:
-```bash
-src/main/resources/application.properties
-```
-está incluido en ```.gitignore``` y no debe subirse al repositorio si contiene credenciales. Se puede crear para editar de la siguiente forma:
-```bash
-cp src/main/resources/application.properties.example \
-   src/main/resources/application.properties
+./gradlew clean check
 ```
 
-### Variables de entorno
-La aplicación utiliza variables de entorno para configurar la conexión a MySQL y la clave utilizada para firmar los tokens JWT:
-```bash
-SPRING_DATASOURCE_URL
-SPRING_DATASOURCE_USERNAME
-SPRING_DATASOURCE_PASSWORD
-JWT_SECRET
-```
-Docker Compose proporciona estas variables automáticamente.
-La variable ```JWT_SECRET``` debe contener una clave suficientemente larga para utilizarse con el algoritmo HMAC-SHA256.
-Por ejemplo, para ejecutar el proyecto localmente se puede definir:
-```bash
-export JWT_SECRET="una-clave-secreta-larga-y-segura-para-jwt"
-```
-No se debe subir al repositorio una clave JWT real.
+- Genera y publica el archivo JAR como artefacto del workflow.
 
-## Ejecución local sin Docker
-También es posible ejecutar la aplicación directamente mediante Gradle.
+### 2. Integración con Docker
 
-### Requisitos
-- Java 21
-- Gradle Wrapper incluido en el proyecto
-Configurar previamente la conexión a MySQL en:
-```bash
-src/main/resources/application.properties
-```
-Luego ejecutar:
-```bash
-./gradlew bootRun
-```
-### Generar el JAR
-```bash
-./gradlew bootJar
-```
-El archivo generado estará en:
-```bash
-build/libs/
-```
-## Cobertura de pruebas
+Una vez finalizado correctamente el trabajo anterior:
 
-### Actualmente el proyecto incluye:
+- Construye la imagen de Docker.
+- Levanta la API y MySQL mediante Docker Compose.
+- Espera a que la documentación OpenAPI esté disponible.
+- Registra un usuario de demostración.
+- Realiza el inicio de sesión.
+- Obtiene el JWT generado.
+- Comprueba que el endpoint protegido `/post` devuelve `403` cuando no se envía un token.
+- Comprueba que el mismo endpoint devuelve `200` cuando se envía un JWT válido.
+- Finalmente, detiene los contenedores.
 
-- Tests unitarios con Mockito
-- Tests web con MockMvc
-- Tests de integración con H2
-- JaCoCo para cobertura.
+El usuario de demostración se crea durante la ejecución del workflow, no está precargado en la base de datos ni en la configuración de Docker Compose.
 
-### Se validan:
+Credenciales utilizadas por el workflow:
 
-- Registro
-- Login
-- JWT
-- CRUD de Posts
-- CRUD de Categorías
-- Comentarios
-- Roles
-- Permisos
-- Validaciones
-
-### Ejecutar tests
-```bash
-./gradlew test
-```
-Para generar el reporte de cobertura:
-```bash
-./gradlew jacocoTestReport
-```
-El reporte HTML se genera en:
-```bash
-build/reports/jacoco/test/html/index.html
+```text
+Email: demo@cale.com
+Password: demo1234
 ```
 
-### Endpoints principales
+Estas credenciales son exclusivamente para las pruebas de integración del workflow.
 
-| Método | Endpoint               | Descripción        |
-| ------ | ---------------------- | ------------------ |
-| POST   | /auth/register         | Registrar usuario  |
-| POST   | /auth/login            | Iniciar sesión     |
-| GET    | /post                  | Obtener posts      |
-| POST   | /post                  | Crear post         |
-| PUT    | /post/{id}             | Modificar post     |
-| DELETE | /post/{id}             | Eliminar post      |
-| POST   | /post/{id}/comentarios | Agregar comentario |
-| GET    | /categorias            | Listar categorías  |
+## Configuración de entornos
 
-### Ejemplo real
-### POST /auth/register
+El proyecto contempla diferentes configuraciones para los entornos de ejecución:
 
-```
-Request
+| Archivo | Uso |
+|---|---|
+| `application.properties` | Configuración local con MySQL |
+| `application-postgres.properties` | Configuración con PostgreSQL |
+| `application-prod.properties` | Configuración de producción |
+| `application-supabase.properties` | Configuración para pruebas con Supabase |
 
-{
-  "nombre":"Gaston",
-  "apellido":"Perez",
-  "email":"gaston@mail.com",
-  "password":"123456",
-  "prioridad":1
-}
+Las credenciales y claves sensibles deben configurarse mediante variables de entorno y no deben publicarse en el repositorio.
 
-Response
+## Próximas mejoras
 
-201 Created
-```
-### POST /auth/login
-Request:
-```bash
-{
-  "email": "demo@cale.com",
-  "password": "demo1234"
-}
-```
-La respuesta devuelve un JWT que deberá utilizarse para acceder a los endpoints protegidos.
+- Ampliar las funcionalidades basadas en inteligencia artificial.
+- Incorporar nuevos casos de uso que aprovechen el proveedor de IA.
+- Continuar mejorando la arquitectura y el desacoplamiento de componentes.
+- Ampliar las pruebas automatizadas de las funcionalidades.
 
-El usuario `demo@cale.com` ya está creado y listo para iniciar sesión.
+---
 
-### Ejemplo de flujo
-Registrar usuario
-```POST /auth/register```
-
-↓
-
-Login
-```POST /auth/login```
-
-↓
-
-Obtener JWT
-
-↓
-
-Consumir la API
-```Authorization: Bearer <token>```
-
-### Funcionalidades implementadas
-✅ JWT
-✅ BCrypt
-✅ Roles
-✅ Swagger / OpenAPI
-✅ Validaciones
-✅ Manejo global de excepciones
-✅ Tests unitarios
-✅ Tests de integración
-✅ JaCoCo (Cobertura de pruebas) 
-✅ Paginación
-✅ Comentarios
-✅ Categorías
-✅ MySQL
-✅ Docker Compose
-✅ Datos de demostración
-
-### Próximas mejoras
-- GitHub Actions (CI/CD)
-- Logging con SLF4J
-- Cache con Spring Cache
-- Mejoras en auditoría de usuarios
-- Despliegue en la nube
-
-## Authors
-
-- [@Gaston11](https://github.com/Gaston11)
+**Proyecto:** Cale  
+**Tecnología principal:** Java 21 + Spring Boot  
+**Arquitectura:** Hexagonal (Ports and Adapters)
