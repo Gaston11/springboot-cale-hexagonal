@@ -8,13 +8,10 @@ import com.cale.demo.application.port.in.post.*;
 import com.cale.demo.domain.Categoria;
 import com.cale.demo.domain.Comentario;
 import com.cale.demo.domain.Post;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.ErrorResponse;
+import com.cale.demo.infrastructure.adapter.in.web.dto.request.TituloRequest;
+import com.cale.demo.infrastructure.adapter.in.web.dto.response.*;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.ComentarioRequestDto;
 import com.cale.demo.infrastructure.adapter.in.web.dto.request.PostRequestDto;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.ComentarioResponseDto;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.PageResponse;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.PostResponseDto;
-import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseDto;
 import com.cale.demo.infrastructure.adapter.in.web.mapper.PostWebMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -320,8 +317,8 @@ public class PostController {
     }
 
     @PostMapping("/generar-descripcion")
-    public ResponseEntity<String> generarDescripcion(@RequestBody String titulo) {
-        String descripcion = generarDescripcionUseCase.generarDescripcion(titulo);
-        return ResponseEntity.ok(descripcion);
+    public DescripcionResponse generarDescripcion(@Valid @RequestBody TituloRequest titulo) {
+        String descripcion = generarDescripcionUseCase.generarDescripcion(titulo.getTitulo());
+        return new DescripcionResponse(descripcion);
     }
 }

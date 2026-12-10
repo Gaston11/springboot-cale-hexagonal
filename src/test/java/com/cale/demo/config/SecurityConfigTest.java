@@ -2,6 +2,7 @@
 package com.cale.demo.config;
 
 import com.cale.demo.application.port.out.usuario.UsuarioRepositoryPort;
+import com.cale.demo.infrastructure.adapter.in.web.rateLimit.RateLimitService;
 import com.cale.demo.infrastructure.security.JwtService;
 import com.cale.demo.infrastructure.security.SecurityConfig;
 import org.junit.jupiter.api.Test;
@@ -33,6 +34,9 @@ class SecurityConfigTest {
 
     @MockitoBean
     private UsuarioRepositoryPort usuarioRepositoryPort;
+
+    @MockitoBean
+    private RateLimitService rateLimitService;
 
     @Test
     @WithMockUser(roles = "USER")

@@ -9,6 +9,7 @@ import com.cale.demo.domain.Usuario;
 import com.cale.demo.infrastructure.adapter.in.web.exception.GlobalExceptionHandler;
 import com.cale.demo.application.excepciones.NoAutorizadoException;
 import com.cale.demo.infrastructure.adapter.in.web.dto.response.UsuarioResponseDto;
+import com.cale.demo.infrastructure.adapter.in.web.rateLimit.RateLimitService;
 import com.cale.demo.infrastructure.security.JwtService;
 
 import org.junit.jupiter.api.Test;
@@ -62,6 +63,8 @@ class UsuarioControllerTest {
     @MockitoBean(name = "jpaMappingContext")
     private JpaMetamodelMappingContext jpaMappingContext;
 
+    @MockitoBean
+    private RateLimitService rateLimitService;
 
     @Test
     void obtenerUsuariosDevuelveListaCorrectamente() throws Exception {

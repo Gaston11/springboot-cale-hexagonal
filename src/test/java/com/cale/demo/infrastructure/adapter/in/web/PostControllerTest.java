@@ -15,6 +15,7 @@ import com.cale.demo.infrastructure.adapter.in.web.exception.GlobalExceptionHand
 import com.cale.demo.application.excepciones.NoAutorizadoException;
 import com.cale.demo.application.excepciones.RecursoNoEncontradoException;
 import com.cale.demo.infrastructure.adapter.in.web.mapper.PostWebMapper;
+import com.cale.demo.infrastructure.adapter.in.web.rateLimit.RateLimitService;
 import com.cale.demo.infrastructure.security.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -75,6 +76,9 @@ class PostControllerTest {
 
     @MockitoBean(name = "jpaMappingContext")
     private JpaMetamodelMappingContext jpaMappingContext;
+
+    @MockitoBean
+    private RateLimitService rateLimitService;
 
     @Test
     void obtenerPostsDevuelveListaCorrectamente() throws Exception {

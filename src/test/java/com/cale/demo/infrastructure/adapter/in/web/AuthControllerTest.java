@@ -9,6 +9,7 @@ import com.cale.demo.domain.Usuario;
 import com.cale.demo.application.excepciones.CredencialesInvalidasException;
 import com.cale.demo.infrastructure.adapter.in.web.exception.GlobalExceptionHandler;
 import com.cale.demo.application.excepciones.RecursoYaExisteException;
+import com.cale.demo.infrastructure.adapter.in.web.rateLimit.RateLimitService;
 import com.cale.demo.infrastructure.security.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,6 +52,9 @@ class AuthControllerTest {
 
     @MockitoBean(name = "jpaMappingContext")
     private JpaMetamodelMappingContext jpaMappingContext;
+
+    @MockitoBean
+    private RateLimitService rateLimitService;
 
     @Test
     void registerDevuelve200() throws Exception {
