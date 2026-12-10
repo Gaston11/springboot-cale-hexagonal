@@ -7,6 +7,8 @@ import com.cale.demo.infrastructure.config.GeminiProperties;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.net.URI;
@@ -27,6 +29,7 @@ public class GeminiAdapter implements GeneradorIAPort {
     private final GeminiProperties properties;
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
+    private static final Logger log = LoggerFactory.getLogger(GeminiAdapter.class);
 
     public GeminiAdapter(GeminiProperties properties, ObjectMapper objectMapper) {
         this.properties = properties;
@@ -116,6 +119,17 @@ public class GeminiAdapter implements GeneradorIAPort {
             }
 
             JsonNode jsonResponse = objectMapper.readTree(response.body());
+            JsonNode usage = jsonResponse.path("usageMetadata");
+
+            int tokensEntrada = usage.path("promptTokenCount").asInt();
+            int tokensSalida = usage.path("candidatesTokenCount").asInt();
+            int tokensTotales = usage.path("totalTokenCount").asInt();
+            log.info(
+                    "Consumo Gemini - Entrada: {} tokens, Salida: {} tokens, Total: {} tokens",
+                    tokensEntrada,
+                    tokensSalida,
+                    tokensTotales
+            );
 
             JsonNode textNode = jsonResponse
                     .path("candidates")

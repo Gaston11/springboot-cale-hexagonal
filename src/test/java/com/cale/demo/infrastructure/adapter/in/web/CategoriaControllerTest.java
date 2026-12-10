@@ -7,6 +7,7 @@ import com.cale.demo.domain.Categoria;
 import com.cale.demo.infrastructure.adapter.in.web.exception.GlobalExceptionHandler;
 import com.cale.demo.application.excepciones.NoAutorizadoException;
 import com.cale.demo.application.excepciones.RecursoNoEncontradoException;
+import com.cale.demo.infrastructure.adapter.in.web.rateLimit.RateLimitService;
 import com.cale.demo.infrastructure.security.JwtService;
 
 
@@ -55,6 +56,9 @@ class CategoriaControllerTest {
 
     @MockitoBean(name = "jpaMappingContext")
     private JpaMetamodelMappingContext jpaMappingContext;
+
+    @MockitoBean
+    private RateLimitService rateLimitService;
 
 
     @Test
